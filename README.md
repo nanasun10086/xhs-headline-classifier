@@ -12,7 +12,7 @@
 
 | 想先看什么 | 去哪看 |
 |---|---|
-| **动手试一下**（输入标题 → 两个模型并排给概率） | `python demo/app.py --open` → http://127.0.0.1:8780/ （见下方「交互演示」） |
+| **动手试一下**（输入标题 → 两个模型并排给概率） | 双击桌面 `打开爆款标题演示.cmd`，或直接开 http://127.0.0.1:8780/ （已设为登录自启后台服务，见下方「交互演示」） |
 | 3 分钟读完结论与边界 | 本页「一页结论」+「局限与红线」 |
 | 完整评测与审计（13 页 PDF） | [`report/评测与审计报告.pdf`](report/评测与审计报告.pdf) ｜ [网页版](report/评测与审计报告.html) |
 | 12-31 课堂汇报 | [`report/汇报_第十二组_小红书爆款标题预测.pdf`](report/汇报_第十二组_小红书爆款标题预测.pdf) ｜ `.pptx` |
@@ -22,9 +22,18 @@
 ### 交互演示（加分项一）
 
 ```bash
-python src/export_demo.py      # 可由 data/analysis_table.csv 复现 demo/demo_bundle.joblib（28 KB）
-python demo/app.py --open      # 本机 http://127.0.0.1:8780/ ，纯标准库 + joblib，无外部服务
+python src/export_demo.py       # 可由 data/analysis_table.csv 复现 demo/demo_bundle.joblib（28 KB）
+python demo/app.py --open       # 最简方式：前台跑一次 http://127.0.0.1:8780/ （关终端即停）
+
+# 想「关掉终端 / 重启电脑后仍然在」——注册成后台常驻服务（Windows 计划任务）
+python demo/service.py install  # 注册登录自启任务 XHS-Demo-8780（当前用户，无需管理员，不存密码）
+python demo/service.py start    # 立即启动（pythonw 无窗口；进程归任务计划程序，不挂在终端下）
+python demo/service.py status   # 是否在跑 / PID / 计划任务状态 / 日志尾部
+python demo/service.py open     # 确保在跑并打开浏览器
+python demo/service.py stop     # 停止（下次登录仍会自启；彻底移除用 uninstall）
 ```
+
+**常驻服务怎么工作**（`demo/service.py`，纯标准库）：登录后约 8 秒，计划任务 `XHS-Demo-8780` 以 `pythonw.exe demo/app.py --port 8780` 启动（无黑框），只监听 `127.0.0.1:8780`，不对局域网开放；失败后每分钟重试最多 3 次；日志与 PID 写 `demo/logs/`（已 gitignore，不入库）。本机已注册该任务，桌面 `打开爆款标题演示.cmd` 可一键确保在跑并打开页面。换一台电脑只需重新跑一次 `install`。
 
 **演示页怎么避免「拿演示数字冒充评测结果」**：页面加载的**不是**早期探索版模型，而是由 `src/export_demo.py` 按报告完全相同的流程（同一 1,045 条、同一时间切分 836/209、同一训练期标签、同一 C）重新拟合后导出的两个模型，脚本内**断言**它们在锁死测试集上的 Macro-F1 与 `outputs/test_metrics.csv` 一致（0.3563 / 0.4357）才允许落盘。页面顶部固定横幅写明「这是演示，不是新实验、不是爆款概率」，并**并排展示 ctx_text 与 ctx_only**：同一标题两者结论不一致时，红色提示框直接引用报告结论——「文本在时间外没有稳定增量，以仅上下文为准」。页面上所有数字（Macro-F1、CI、高类 P/R、漏报/误报率、盲测 0.250/0.450/0.500）都来自 `demo/demo_metrics.json` 与报告，不含手填数字。
 
@@ -58,6 +67,7 @@ xhs-headline-classifier/
 │   └── make_ppt.py              # 课堂汇报 PPT（14 页）
 ├── demo/                        # 交互演示（加分项一）：与报告同口径的模型导出 + 本地网页
 │   ├── app.py                   # python demo/app.py --open → http://127.0.0.1:8780/
+│   ├── service.py               # install/start/stop/status/open：注册计划任务 XHS-Demo-8780，关终端/重启后仍在
 │   ├── index.html               # 浅色单页：标题/题材/形式/时段/账号历史 → 两模型并排三档概率
 │   ├── demo_bundle.joblib       # ctx_text（C=0.05）+ ctx_only（C=0.1），28 KB
 │   └── demo_metrics.json        # 页面引用的指标（由 export_demo.py 从 outputs/test_metrics.csv 对齐生成）

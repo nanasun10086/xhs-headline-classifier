@@ -131,7 +131,24 @@ class LocalServer(ThreadingHTTPServer):
     daemon_threads = True
 
 
+LOGDIR = os.path.join(HERE, "logs")
+PIDFILE = os.path.join(LOGDIR, "server.pid")
+
+
+def _ensure_streams():
+    """用 pythonw 后台运行时没有控制台，sys.stdout/stderr 为 None：改写到 demo/logs/server.log。"""
+    if sys.stdout is not None and sys.stderr is not None:
+        return
+    os.makedirs(LOGDIR, exist_ok=True)
+    logf = open(os.path.join(LOGDIR, "server.log"), "a", encoding="utf-8", buffering=1)
+    if sys.stdout is None:
+        sys.stdout = logf
+    if sys.stderr is None:
+        sys.stderr = logf
+
+
 def main():
+    _ensure_streams()
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=8780)
     ap.add_argument("--open", action="store_true")
@@ -140,11 +157,14 @@ def main():
     try:
         srv = LocalServer(("127.0.0.1", args.port), Handler)
     except OSError:
-        print(f"端口 {args.port} 已被占用：演示可能已在运行 -> {url}")
+        print(f"端口 {args.port} 已被占用：演示可能已在运行 -> {url}", flush=True)
         if args.open:
             webbrowser.open(url)
         return
-    print(f"demo running at {url}  (Ctrl+C 退出)")
+    os.makedirs(LOGDIR, exist_ok=True)
+    with open(PIDFILE, "w", encoding="utf-8") as f:
+        f.write(str(os.getpid()))
+    print(f"[{time.strftime('%Y-%m-%d %H:%M:%S')}] demo running at {url} pid={os.getpid()}", flush=True)
     if args.open:
         threading.Timer(0.6, lambda: webbrowser.open(url)).start()
     try:
@@ -153,6 +173,11 @@ def main():
         pass
     finally:
         srv.server_close()
+        try:
+            if open(PIDFILE, encoding="utf-8").read().strip() == str(os.getpid()):
+                os.remove(PIDFILE)
+        except OSError:
+            pass
 
 
 if __name__ == "__main__":

@@ -444,9 +444,12 @@ python src/make_report.py       # 本报告 HTML → PDF</pre>
     {pr_note_html}
     <p class="small">仓库：<a href="{repo}">{repo}</a>。数据与结果按“脱敏分析表 + 结果表”入库，原始抓取表（含作者名/原始 note_id）与任何 Cookie/密钥均不入库。答辩后修订 PR：{esc(meta.get('revision_pr', '（12-31 汇报后补填）'))}</p>
     <h3>9.3 交互演示（加分项一）与另外两项加分项说明</h3>
-    <pre>python src/export_demo.py   # 按本报告同口径重新拟合 ctx_text / ctx_only → demo/demo_bundle.joblib
-python demo/app.py --open   # 本机演示 http://127.0.0.1:8780/</pre>
+    <pre>python src/export_demo.py        # 按本报告同口径重新拟合 ctx_text / ctx_only → demo/demo_bundle.joblib
+python demo/service.py install    # 注册登录自启计划任务 XHS-Demo-8780（pythonw 无窗口，登录后约 8 秒起）
+python demo/service.py start      # 立即启动；status / stop / restart / open / uninstall 同理
+python demo/app.py --open         # 或最简单地前台运行一次 http://127.0.0.1:8780/</pre>
     <p>演示页加载的模型由 <code>export_demo.py</code> 按与本报告完全相同的流程（1,045 条、836/209 时间切分、训练期标签、C=0.05 / 0.1）导出，并<b>断言测试集 Macro-F1 与 outputs/test_metrics.csv 一致</b>（0.3563 / 0.4357）后才落盘。页面顶部固定声明“演示，不是新实验、不是爆款概率”，并<b>并排展示 ctx_text 与 ctx_only</b>：同一标题两模型判断不一致时，直接引用本报告结论“文本在时间外没有稳定增量，以仅上下文为准”。因此演示页只用于直观感受模型在看什么，<b>不提供、也不得引用任何新的“演示指标”</b>；对外数字一律以本报告与 outputs/ 为准。</p>
+    <p class="small">演示服务的常驻方式：<code>service.py</code> 通过 Windows 计划任务（当前用户、LeastPrivilege、InteractiveToken、不存密码）在登录后自动以 pythonw 启动，仅监听 127.0.0.1:8780、不对局域网/公网开放；关闭终端不影响，重启并登录后自动恢复；日志写 demo/logs/server.log（不入库）。</p>
     <p class="small"><b>未做的加分项（如实说明）</b>：封面多模态与消融未做——采集阶段只落了标题/正文/标签/互动数，未保存封面图或封面向量；跨账号/跨时段扩样未做——未采集第二份数据，无法在同一陌生测试集上做扩样前后对照。两项均无任何替代性数据或数字。</p>
     """
 

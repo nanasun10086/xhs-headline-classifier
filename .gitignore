@@ -26,3 +26,6 @@ Thumbs.db
 # 本地工具与缓存
 *.log
 !blind/blind_log.jsonl
+
+# 演示服务运行日志与 PID（本机生成，不入库）
+demo/logs/
