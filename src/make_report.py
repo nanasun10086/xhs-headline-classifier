@@ -107,6 +107,9 @@ table.fields th:nth-child(2), table.fields td:nth-child(2) { width:19%; }
 table.fields th:nth-child(3), table.fields td:nth-child(3) { width:10%; white-space:nowrap; }
 table.fields th:nth-child(4), table.fields td:nth-child(4) { width:32%; }
 table.fields th:nth-child(5), table.fields td:nth-child(5) { width:24%; }
+table.gh th:nth-child(1), table.gh td:nth-child(1) { width:9%; white-space:nowrap; }
+table.gh th:nth-child(2), table.gh td:nth-child(2) { width:30%; }
+table.gh th:nth-child(3), table.gh td:nth-child(3) { width:61%; }
 table.errs th:nth-child(1), table.errs td:nth-child(1) { width:5%; white-space:nowrap; }
 table.errs th:nth-child(2), table.errs td:nth-child(2) { width:6%; white-space:nowrap; }
 table.errs th:nth-child(3), table.errs td:nth-child(3) { width:21%; }
@@ -421,6 +424,9 @@ def build_html(d, prefix=""):
         gh_rows.append((esc(p.get("member", "")), esc(p.get("role", "")), f'<a href="{esc(p.get("url",""))}">PR #{p.get("number","")}</a> {esc(p.get("title",""))}'))
     if not gh_rows:
         gh_rows = [("—", "—", "GitHub 仓库链接与 Issue/PR 见提交说明 / repo_meta.json")]
+    pr_note_html = ""
+    if meta.get("pr_note"):
+        pr_note_html = f'<p class="small"><b>协作留痕说明：</b>{esc(meta["pr_note"])}</p>'
     mem_rows = [(name, sid, duty) for name, sid, duty in TEAM["members"]]
     sec9 = f"""
     <h2>9　复现、协作留痕与答辩后修订</h2>
@@ -434,7 +440,8 @@ python src/make_report.py       # 本报告 HTML → PDF</pre>
     <p class="small">环境：Python 3.13，scikit-learn 1.10、pandas 3.0、jieba、matplotlib（版本见 requirements.txt）。核心指标由 evaluate.py 从 data/analysis_table.csv（脱敏表）确定性复算，随机种子固定为 42 / 2026。</p>
     <h3>9.2 成员分工与 GitHub 留痕</h3>
     {table(["成员", "学号", "分工"], mem_rows, aligns=["left","center","left"])}
-    {table(["成员", "角色", "Issue / PR 链接"], gh_rows, aligns=["left","left","left"])}
+    {table(["成员", "角色", "Issue / PR 链接"], gh_rows, cls="tbl gh", aligns=["left","left","left"])}
+    {pr_note_html}
     <p class="small">仓库：<a href="{repo}">{repo}</a>。数据与结果按“脱敏分析表 + 结果表”入库，原始抓取表（含作者名/原始 note_id）与任何 Cookie/密钥均不入库。答辩后修订 PR：{esc(meta.get('revision_pr', '（12-31 汇报后补填）'))}</p>
     """
 
