@@ -31,6 +31,16 @@ python src/make_report.py        # 回填报告第 7 节
 2. 每条 `stage=1` 的记录早于同条 `stage=2`；20 条整体时间跨度 2026-12-30 19:24:07 → 19:27:05。
 3. `client_ms` 与相邻 `server_ts` 的间隔应大致吻合（浏览器后台节流时可能有几秒出入）。
 
+## 完整性校验
+
+`blind_log.jsonl` 的 sha256（提交时）：
+
+```
+364df821ffca4f8493a252efe683b5b5c36b72c42c6fa5429540d7527275b838
+```
+
+现场复核：`certutil -hashfile blindlind_log.jsonl SHA256`（Windows）或 `sha256sum blind/blind_log.jsonl`（macOS/Linux），与上方一致即未被改动。
+
 ## 结果摘要（2026-12-30）
 
 - 纯人工盲判：Accuracy 0.250 / Macro-F1 0.236 / 高类 Recall 0.429，平均 9.8 s/条
