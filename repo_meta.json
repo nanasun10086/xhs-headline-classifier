@@ -1,0 +1,50 @@
+{
+  "repo_url": "https://github.com/nanasun10086/xhs-headline-classifier",
+  "issues": [
+    {
+      "member": "孙娜",
+      "role": "数据与标签",
+      "number": 1,
+      "title": "数据与标签：DATA_CARD、观察窗、发布时间解码与同题材相对打标",
+      "url": "https://github.com/nanasun10086/xhs-headline-classifier/issues/1"
+    },
+    {
+      "member": "热依沙",
+      "role": "建模与评测",
+      "number": 2,
+      "title": "建模与评测：防泄漏切分、三档阶梯、混淆矩阵与阈值取舍",
+      "url": "https://github.com/nanasun10086/xhs-headline-classifier/issues/2"
+    },
+    {
+      "member": "张许婷",
+      "role": "审计与盲测",
+      "number": 3,
+      "title": "审计与盲测：分组误差、20 条错例归类与 20 条两阶段盲测凭证",
+      "url": "https://github.com/nanasun10086/xhs-headline-classifier/issues/3"
+    }
+  ],
+  "prs": [
+    {
+      "member": "孙娜",
+      "role": "Closes #1 · 互审：热依沙",
+      "number": 4,
+      "title": "docs(data): DATA_CARD 答辩追问与口径说明（孙娜）",
+      "url": "https://github.com/nanasun10086/xhs-headline-classifier/pull/4"
+    },
+    {
+      "member": "热依沙",
+      "role": "Closes #2 · 互审：孙娜",
+      "number": 5,
+      "title": "docs(model): C 网格选择与 Top 特征系数（热依沙）",
+      "url": "https://github.com/nanasun10086/xhs-headline-classifier/pull/5"
+    },
+    {
+      "member": "张许婷",
+      "role": "Closes #3 · 互审：热依沙",
+      "number": 6,
+      "title": "docs(blind): 盲测凭证 README 与字段字典（张许婷）",
+      "url": "https://github.com/nanasun10086/xhs-headline-classifier/pull/6"
+    }
+  ],
+  "revision_pr": "待 2026-12-31 汇报后按课堂意见创建并合入（截止 2027-01-01 18:00）"
+}
