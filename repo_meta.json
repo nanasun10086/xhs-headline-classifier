@@ -61,5 +61,5 @@
     }
   ],
   "revision_pr": "待 2026-12-31 汇报后按课堂意见创建并合入（截止 2027-01-01 18:00）",
-  "pr_note": "PR #4–#6 为组长账号 nanasun10086 统一提交、按分工归属（互审意见见各 PR 评论）；两位队友接受协作者邀请后，以本人账号提交 PR #9（张许婷 guoshanyongchun，Closes #8）与 PR #10（热依沙 RRrrrrryyyy，Closes #7），均由组长审阅后合入，对应 Issue 自动关闭；张许婷并在 PR #6 留下 1 条互审意见。"
+  "pr_note": "PR #4–#6 为组长账号 nanasun10086 统一提交、按分工归属（互审意见见各 PR 评论）；两位队友接受协作者邀请后，以本人账号提交 PR #9（张许婷 guoshanyongchun，Closes #8）与 PR #10（热依沙 RRrrrrryyyy，Closes #7），均由组长审阅后合入，对应 Issue 自动关闭；热依沙在 PR #4、张许婷在 PR #6 各留下 1 条互审意见。"
 }
