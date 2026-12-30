@@ -33,13 +33,13 @@ python src/make_report.py        # 回填报告第 7 节
 
 ## 完整性校验
 
-`blind_log.jsonl` 的 sha256（提交时）：
+仓库内 `blind/blind_log.jsonl`（Git 规范化为 LF 行尾）的 sha256：
 
 ```
-364df821ffca4f8493a252efe683b5b5c36b72c42c6fa5429540d7527275b838
+7ec52ef7a245f92bd023de8db5f3efc478336f1c456cff23f77faa3737bd3494
 ```
 
-现场复核：`certutil -hashfile blindlind_log.jsonl SHA256`（Windows）或 `sha256sum blind/blind_log.jsonl`（macOS/Linux），与上方一致即未被改动。
+现场复核：`git show HEAD:blind/blind_log.jsonl | sha256sum`（Linux/macOS/Git Bash）应得同一值；本机 Windows 原始文件为 CRLF 行尾，`certutil -hashfile blindlind_log.jsonl SHA256` 得到的是原始文件的 hash（如与上方不同属行尾差异，属正常）。
 
 ## 结果摘要（2026-12-30）
 
