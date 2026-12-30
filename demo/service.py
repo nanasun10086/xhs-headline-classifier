@@ -13,7 +13,8 @@
 说明：
   - 计划任务以当前用户「仅交互式登录令牌（LeastPrivilege）」运行，不需要管理员权限、不存密码。
   - 解释器用 pythonw.exe（无黑框）；日志写到 demo/logs/server.log，PID 写 demo/logs/server.pid。
-  - 仅监听 127.0.0.1，不对局域网开放。
+  - 默认监听 0.0.0.0:8780（本机 http://127.0.0.1:8780/ 与同一 Wi-Fi 下 http://<本机局域网IP>:8780/ 均可访问；
+    要只限本机，把计划任务参数改为 `demo/app.py --port 8780 --host 127.0.0.1`）。
 """
 import os
 import signal
