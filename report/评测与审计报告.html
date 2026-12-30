@@ -237,6 +237,11 @@ python src/make_report.py       # 本报告 HTML → PDF</pre>
     <table class='tbl gh'><thead><tr><th class='left'>成员</th><th class='left'>角色</th><th class='left'>Issue / PR 链接</th></tr></thead><tbody><tr><td class='left'>孙娜</td><td class='left'>数据与标签</td><td class='left'><a href="https://github.com/nanasun10086/xhs-headline-classifier/issues/1">Issue #1</a> 数据与标签：DATA_CARD、观察窗、发布时间解码与同题材相对打标</td></tr><tr><td class='left'>热依沙</td><td class='left'>建模与评测</td><td class='left'><a href="https://github.com/nanasun10086/xhs-headline-classifier/issues/2">Issue #2</a> 建模与评测：防泄漏切分、三档阶梯、混淆矩阵与阈值取舍</td></tr><tr><td class='left'>张许婷</td><td class='left'>审计与盲测</td><td class='left'><a href="https://github.com/nanasun10086/xhs-headline-classifier/issues/3">Issue #3</a> 审计与盲测：分组误差、20 条错例归类与 20 条两阶段盲测凭证</td></tr><tr><td class='left'>孙娜</td><td class='left'>Closes #1 · 互审：热依沙</td><td class='left'><a href="https://github.com/nanasun10086/xhs-headline-classifier/pull/4">PR #4</a> docs(data): DATA_CARD 答辩追问与口径说明（孙娜）</td></tr><tr><td class='left'>热依沙</td><td class='left'>Closes #2 · 互审：孙娜</td><td class='left'><a href="https://github.com/nanasun10086/xhs-headline-classifier/pull/5">PR #5</a> docs(model): C 网格选择与 Top 特征系数（热依沙）</td></tr><tr><td class='left'>张许婷</td><td class='left'>Closes #3 · 互审：热依沙</td><td class='left'><a href="https://github.com/nanasun10086/xhs-headline-classifier/pull/6">PR #6</a> docs(blind): 盲测凭证 README 与字段字典（张许婷）</td></tr><tr><td class='left'>张许婷</td><td class='left'>本人账号 guoshanyongchun 提交 · Closes #8</td><td class='left'><a href="https://github.com/nanasun10086/xhs-headline-classifier/pull/9">PR #9</a> docs(blind): 追加盲测凭证复核声明（张许婷）</td></tr><tr><td class='left'>热依沙</td><td class='left'>本人账号 RRrrrrryyyy 提交 · Closes #7</td><td class='left'><a href="https://github.com/nanasun10086/xhs-headline-classifier/pull/10">PR #10</a> docs(model): MODEL_CARD 第 11 节数值复核声明（热依沙）</td></tr></tbody></table>
     <p class="small"><b>协作留痕说明：</b>PR #4–#6 为组长账号 nanasun10086 统一提交、按分工归属（互审意见见各 PR 评论）；两位队友接受协作者邀请后，以本人账号提交 PR #9（张许婷 guoshanyongchun，Closes #8）与 PR #10（热依沙 RRrrrrryyyy，Closes #7），均由组长审阅后合入，对应 Issue 自动关闭；热依沙在 PR #4、张许婷在 PR #6 各留下 1 条互审意见。</p>
     <p class="small">仓库：<a href="https://github.com/nanasun10086/xhs-headline-classifier">https://github.com/nanasun10086/xhs-headline-classifier</a>。数据与结果按“脱敏分析表 + 结果表”入库，原始抓取表（含作者名/原始 note_id）与任何 Cookie/密钥均不入库。答辩后修订 PR：待 2026-12-31 汇报后按课堂意见创建并合入（截止 2027-01-01 18:00）</p>
+    <h3>9.3 交互演示（加分项一）与另外两项加分项说明</h3>
+    <pre>python src/export_demo.py   # 按本报告同口径重新拟合 ctx_text / ctx_only → demo/demo_bundle.joblib
+python demo/app.py --open   # 本机演示 http://127.0.0.1:8780/</pre>
+    <p>演示页加载的模型由 <code>export_demo.py</code> 按与本报告完全相同的流程（1,045 条、836/209 时间切分、训练期标签、C=0.05 / 0.1）导出，并<b>断言测试集 Macro-F1 与 outputs/test_metrics.csv 一致</b>（0.3563 / 0.4357）后才落盘。页面顶部固定声明“演示，不是新实验、不是爆款概率”，并<b>并排展示 ctx_text 与 ctx_only</b>：同一标题两模型判断不一致时，直接引用本报告结论“文本在时间外没有稳定增量，以仅上下文为准”。因此演示页只用于直观感受模型在看什么，<b>不提供、也不得引用任何新的“演示指标”</b>；对外数字一律以本报告与 outputs/ 为准。</p>
+    <p class="small"><b>未做的加分项（如实说明）</b>：封面多模态与消融未做——采集阶段只落了标题/正文/标签/互动数，未保存封面图或封面向量；跨账号/跨时段扩样未做——未采集第二份数据，无法在同一陌生测试集上做扩样前后对照。两项均无任何替代性数据或数字。</p>
     
 
     <h2>附录　指标口径速查</h2>
@@ -247,6 +252,6 @@ python src/make_report.py       # 本报告 HTML → PDF</pre>
       <li><b>分层抽样</b>：盲测 20 条按真实档位分层（高 7 / 中 7 / 低 6），随机种子 2026；错例 20 条取误报、漏报各 10 条（按 p_高 置信度降序）。</li>
       <li><b>所有数字</b> 均可在 outputs/ 下对应 CSV/JSON 核对：metrics.json、cv_summary.csv、test_metrics.csv、test_confusion_final.csv、test_classification_report.csv、threshold_table.csv、subgroup_audit.csv、error_cases_labeled.csv、blind_results.json、blind_comparison.csv。</li>
     </ul>
-    <div class="foot">第十二组 · 小红书爆款标题预测分类器 · 评测与审计报告 · 生成时间 2026-12-30 20:37 · 本报告所有指标均由脚本从 outputs/ 读取并渲染，未手工改数。</div>
+    <div class="foot">第十二组 · 小红书爆款标题预测分类器 · 评测与审计报告 · 生成时间 2026-12-30 20:50 · 本报告所有指标均由脚本从 outputs/ 读取并渲染，未手工改数。</div>
     
 </body></html>

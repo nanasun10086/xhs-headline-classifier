@@ -1,0 +1,35 @@
+{
+  "report": {
+    "ctx_text": {
+      "C": 0.05,
+      "test_macro_f1": 0.3563,
+      "ci_low": 0.2922,
+      "ci_high": 0.4222,
+      "test_acc": 0.3589,
+      "high_precision": 0.2706,
+      "high_recall": 0.3833
+    },
+    "ctx_only": {
+      "C": 0.1,
+      "test_macro_f1": 0.4357,
+      "ci_low": 0.3671,
+      "ci_high": 0.496,
+      "test_acc": 0.4402,
+      "high_precision": 0.3284,
+      "high_recall": 0.3667
+    }
+  },
+  "meta": {
+    "train_n": 836,
+    "test_n": 209,
+    "train_start": "2026-08-30 17:44",
+    "train_end": "2026-12-03 12:47",
+    "test_start": "2026-12-03 13:19",
+    "test_end": "2026-12-13 23:34",
+    "cut": "2026-12-03 13:19",
+    "tier_cut_low": 0.7433,
+    "tier_cut_high": 1.2036,
+    "prior_med_default": 0.5
+  },
+  "n_kw": 36
+}

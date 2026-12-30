@@ -6,6 +6,28 @@
 
 用「发布前就能拿到的信息」（标题、题材、内容形式、发布时段、账号此前作品）预测一篇小红书 AI 赛道笔记在**同题材里的相对互动档位**（低 / 中 / 高），服务于选题与标题初筛。
 
+## 30 秒看懂（作品集入口）
+
+**这是什么**：一个「发之前就能用」的弱信号排序器——只吃发布前可得的信息（标题、题材、图文/视频、发布时段、账号此前作品），判断一篇小红书 AI 赛道笔记**在同题材里的相对互动档位**（低 / 中 / 高），帮内容运营做选题与标题初筛。它**不是**爆款预测器：测试集 Macro-F1 只有 0.356–0.436，且我们如实发现了「加了标题文本反而更差」和「图文/短标题系统性漏报」两件事。
+
+| 想先看什么 | 去哪看 |
+|---|---|
+| **动手试一下**（输入标题 → 两个模型并排给概率） | `python demo/app.py --open` → http://127.0.0.1:8780/ （见下方「交互演示」） |
+| 3 分钟读完结论与边界 | 本页「一页结论」+「局限与红线」 |
+| 完整评测与审计（13 页 PDF） | [`report/评测与审计报告.pdf`](report/评测与审计报告.pdf) ｜ [网页版](report/评测与审计报告.html) |
+| 12-31 课堂汇报 | [`report/汇报_第十二组_小红书爆款标题预测.pdf`](report/汇报_第十二组_小红书爆款标题预测.pdf) ｜ `.pptx` |
+| 数字可不可信（数据卡 / 模型卡 / 复现校验） | [`DATA_CARD.md`](DATA_CARD.md) ｜ [`MODEL_CARD.md`](MODEL_CARD.md) ｜ [`outputs/复现校验.txt`](outputs/复现校验.txt) |
+| 人机对比怎么做的（20 条盲测 + 原始凭证） | [`blind/README.md`](blind/README.md)（`blind_log.jsonl` 40 条带服务端时间戳） |
+
+### 交互演示（加分项一）
+
+```bash
+python src/export_demo.py      # 可由 data/analysis_table.csv 复现 demo/demo_bundle.joblib（28 KB）
+python demo/app.py --open      # 本机 http://127.0.0.1:8780/ ，纯标准库 + joblib，无外部服务
+```
+
+**演示页怎么避免「拿演示数字冒充评测结果」**：页面加载的**不是**早期探索版模型，而是由 `src/export_demo.py` 按报告完全相同的流程（同一 1,045 条、同一时间切分 836/209、同一训练期标签、同一 C）重新拟合后导出的两个模型，脚本内**断言**它们在锁死测试集上的 Macro-F1 与 `outputs/test_metrics.csv` 一致（0.3563 / 0.4357）才允许落盘。页面顶部固定横幅写明「这是演示，不是新实验、不是爆款概率」，并**并排展示 ctx_text 与 ctx_only**：同一标题两者结论不一致时，红色提示框直接引用报告结论——「文本在时间外没有稳定增量，以仅上下文为准」。页面上所有数字（Macro-F1、CI、高类 P/R、漏报/误报率、盲测 0.250/0.450/0.500）都来自 `demo/demo_metrics.json` 与报告，不含手填数字。
+
 ## 一页结论（诚实版）
 
 - 有效样本 **1,045 篇**（原始 2,855 篇 → 剔除未满 14 天 1,188 篇、超 120 天 622 篇），按发布时间 **80/20 时间切分**：训练 836 / **锁死测试集 209**。
@@ -30,8 +52,15 @@ xhs-headline-classifier/
 │   ├── annotate_errors.py       # 20 条错例的人工归类表
 │   ├── blind_test.py            # 两阶段盲测本地网页工具（先盲判，再看模型建议）
 │   ├── analyze_blind.py         # 盲测日志 → 对比指标 + 改判/纠偏/盲信案例
+│   ├── export_demo.py           # 导出与报告同口径的两个模型 → demo/demo_bundle.joblib（断言指标一致）
 │   ├── make_charts.py           # 图表
-│   └── make_report.py           # 《评测与审计报告》HTML → PDF
+│   ├── make_report.py           # 《评测与审计报告》HTML → PDF
+│   └── make_ppt.py              # 课堂汇报 PPT（14 页）
+├── demo/                        # 交互演示（加分项一）：与报告同口径的模型导出 + 本地网页
+│   ├── app.py                   # python demo/app.py --open → http://127.0.0.1:8780/
+│   ├── index.html               # 浅色单页：标题/题材/形式/时段/账号历史 → 两模型并排三档概率
+│   ├── demo_bundle.joblib       # ctx_text（C=0.05）+ ctx_only（C=0.1），28 KB
+│   └── demo_metrics.json        # 页面引用的指标（由 export_demo.py 从 outputs/test_metrics.csv 对齐生成）
 ├── data/
 │   ├── analysis_table.csv       # 脱敏分析表（2,855 行，公开标题 + 脱敏 ID + 互动 + in_window 标记）
 │   ├── prep_summary.json        # 采集/窗口/日期校验计数

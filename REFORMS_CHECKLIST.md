@@ -29,8 +29,10 @@
 | 23 | 版本与环境固定 | ✅ | `requirements.txt`（pandas 3.0.6 / sklearn 1.10.0 等）、随机种子 42 / 2026 |
 | 24 | 脱敏与隐私 | ✅ | 公开表脱敏；原始表/Cookie/密钥不入库；`.gitignore` 排除；`DATA_CARD.md` §6 |
 | 25 | 所有数字可溯源到 CSV/JSON | ✅ | `outputs/*`；报告由 `src/make_report.py` 从文件读取渲染，未手改数字 |
-| 26 | GitHub 协作留痕（每人 ≥1 提交/PR、互审） | ⏳ | 仓库 `nanasun10086/xhs-headline-classifier`；Issue/PR 与互审记录；报告 §9 读 `repo_meta.json` |
+| 26 | GitHub 协作留痕（每人 ≥1 提交/PR、互审） | ✅ | 仓库 `nanasun10086/xhs-headline-classifier`；Issue #1–#3/#7/#8、PR #4–#6（组长账号按分工）、PR #9（张许婷 guoshanyongchun）/ #10（热依沙 RRrrrrryyyy）；互审：热依沙→PR #4、张许婷→PR #6、孙娜→PR #5/#6/#9/#10 |
 | 27 | 12-31 汇报后修订 PR 合入终版 | ⏳ | 12-31 汇报后创建修订 PR，2027-01-01 18:00 前合入；报告 §9 回填 |
-| 28 | 交付物命名与格式 | ⏳ | `第十二组_小红书爆款标题预测_分类器建模与评测.zip`；报告 PDF；汇报 PPT/PDF；学习通文本框 |
+| 28 | 交付物命名与格式 | ✅ | `outputs/第十二组_小红书爆款标题预测_分类器建模与评测.zip`；报告 PDF（13 页）；汇报 PPT/PDF（14 页）；`outputs/学习通文本框_第十二组.md` |
+| 29 | 加分项一：可交互演示 + 作品集入口 | ✅ | `demo/app.py`（8780）+ `src/export_demo.py`（断言指标与 test_metrics.csv 一致）；README「30 秒看懂」作品集入口；报告 §9.3 说明口径 |
+| 30 | 加分项二/三（封面多模态、扩样） | — | 未做：无封面素材、无第二份数据；报告 §9.3 如实注明，无任何替代数字 |
 
 > 图例：✅ 已完成；⏳ 依赖盲测/答辩后补填。所有 ⏳ 项完成后本清单与报告同步更新。
