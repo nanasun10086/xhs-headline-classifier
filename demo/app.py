@@ -14,6 +14,7 @@ import argparse
 import json
 import math
 import os
+import socket
 import sys
 import threading
 import time
@@ -147,15 +148,31 @@ def _ensure_streams():
         sys.stderr = logf
 
 
+def _lan_ip():
+    """取本机局域网 IP（仅用于打印提示，不发包）。"""
+    try:
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        try:
+            s.connect(("10.255.255.255", 1))
+            return s.getsockname()[0]
+        finally:
+            s.close()
+    except OSError:
+        return ""
+
+
 def main():
     _ensure_streams()
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=8780)
+    ap.add_argument("--host", default="0.0.0.0",
+                    help="监听地址；默认 0.0.0.0 允许同一局域网访问，本机请用 127.0.0.1 打开")
     ap.add_argument("--open", action="store_true")
     args = ap.parse_args()
     url = f"http://127.0.0.1:{args.port}/"
+    lan = _lan_ip()
     try:
-        srv = LocalServer(("127.0.0.1", args.port), Handler)
+        srv = LocalServer((args.host, args.port), Handler)
     except OSError:
         print(f"端口 {args.port} 已被占用：演示可能已在运行 -> {url}", flush=True)
         if args.open:
@@ -164,7 +181,8 @@ def main():
     os.makedirs(LOGDIR, exist_ok=True)
     with open(PIDFILE, "w", encoding="utf-8") as f:
         f.write(str(os.getpid()))
-    print(f"[{time.strftime('%Y-%m-%d %H:%M:%S')}] demo running at {url} pid={os.getpid()}", flush=True)
+    lan_note = f" 局域网 http://{lan}:{args.port}/" if (lan and args.host in ("0.0.0.0", "")) else ""
+    print(f"[{time.strftime('%Y-%m-%d %H:%M:%S')}] demo running at {url}{lan_note} pid={os.getpid()}", flush=True)
     if args.open:
         threading.Timer(0.6, lambda: webbrowser.open(url)).start()
     try:

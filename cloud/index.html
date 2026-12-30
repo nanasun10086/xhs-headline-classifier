@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>演示 · 小红书爆款标题档位排序</title>
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#ffffff; --ink:#171b26; --sub:#5b6474; --line:#dde2ec;
+    --blue:#2f5bd3; --blue-bg:#eef3ff; --red:#c23434; --red-bg:#fdeeee; --amber:#8a5a00; --amber-bg:#fff5df;
+    --green:#1f7a45; --green-bg:#e9f6ee;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC",system-ui,sans-serif;line-height:1.6}
+  .wrap{max-width:1040px;margin:0 auto;padding:22px 18px 60px}
+  .banner{display:flex;gap:10px;align-items:flex-start;background:var(--amber-bg);border:1px solid #e9cf96;
+          border-left:4px solid #c98a00;border-radius:8px;padding:10px 14px;font-size:13.5px;color:#5e4200;margin-bottom:16px}
+  h1{font-size:24px;margin:0 0 4px}
+  .sub{color:var(--sub);font-size:13.5px;margin:0 0 16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:14px}
+  label{font-size:13.5px;font-weight:600;display:block;margin-bottom:5px}
+  textarea,select,input[type=number]{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);
+        border-radius:6px;background:#fff;color:var(--ink)}
+  textarea{resize:vertical;min-height:58px}
+  .grid{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:12px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px;margin-top:12px}
+  .hint{color:var(--sub);font-size:12px;margin-top:3px}
+  button{background:var(--blue);color:#fff;border:0;border-radius:6px;padding:9px 20px;font:inherit;font-weight:600;cursor:pointer}
+  button:disabled{opacity:.55;cursor:wait}
+  .row-btn{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}
+  .ghost{background:#fff;border:1px solid var(--line);color:var(--ink);font-weight:500}
+  .res{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .res .col h3{margin:0 0 2px;font-size:15px}
+  .res .tag{font-size:12px;color:var(--sub);margin-bottom:8px}
+  .stack{display:flex;height:26px;border-radius:5px;overflow:hidden;border:1px solid var(--line);background:#f1f3f8}
+  .stack span{display:flex;align-items:center;justify-content:center;font-size:11.5px;color:#fff;white-space:nowrap;overflow:hidden}
+  .s-low{background:#7a8699}.s-mid{background:#b8872f}.s-high{background:#c23434}
+  .verdict{font-size:13.5px;margin-top:8px}
+  .verdict b{font-size:15px}
+  .kv{display:flex;gap:14px;font-size:12.5px;color:var(--sub);margin-top:6px}
+  .flag{background:var(--red-bg);border:1px solid #f0c4c4;color:#7d1f1f;border-radius:6px;padding:7px 10px;font-size:12.5px;margin-top:9px}
+  table.cmp{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}
+  table.cmp th,table.cmp td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}
+  table.cmp th{color:var(--sub);font-weight:600;background:#fafbfe}
+  table.cmp td.num{text-align:right;font-variant-numeric:tabular-nums}
+  .foot{color:var(--sub);font-size:12px;line-height:1.8}
+  .foot li{margin-bottom:3px}
+  .err{color:var(--red);font-size:13px;margin-top:8px}
+  @media (max-width:760px){.grid,.grid2,.res{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="banner">
+    <div><b>先读这句：</b>本页是<b>演示</b>，不是新的实验结果，也不是「爆款概率」计算器。它加载的是报告里<b>同一个时间切分、同一套标签</b>训练出来的两个模型（导出脚本会断言它们的测试集 Macro-F1 与 <code>outputs/test_metrics.csv</code> 一致）。页面并排展示两个模型，正好用来复现报告的核心诚实结论：<b>加了文本的模型在时间外测试集上反而更差</b>（0.356 vs 0.436）——所以上线默认建议「仅上下文」，本页保留「上下文+文本」只是因为只有它吃你输入的标题。</div>
+  </div>
+
+  <h1>小红书爆款标题档位排序 · 交互演示</h1>
+  <p class="sub">第十二组 · 《大数据与人工智能》课程实践 ｜ 预测目标是「同题材内的相对互动档位（低/中/高）」，不是绝对爆款概率 ｜ 模型训练截止 2026-12-03 13:19</p>
+
+  <div class="card">
+    <div class="grid">
+      <div>
+        <label for="title">标题（≤60 字；超长会截断到训练集最长 32 字再入模）</label>
+        <textarea id="title" maxlength="120" placeholder="例：我用 AI 做了 30 天小红书封面，这 5 个提示词真的能抄"></textarea>
+      </div>
+      <div>
+        <label for="kw">题材（训练期 36 个关键词之一）</label>
+        <select id="kw"></select>
+        <div class="hint">只有训练期出现过的题材；新题材会被忽略（模型未见）</div>
+      </div>
+      <div>
+        <label for="is_video">内容形式</label>
+        <select id="is_video"><option value="0">图文</option><option value="1">视频</option></select>
+        <div class="hint">报告发现：图文高潜易漏报、视频易过判</div>
+      </div>
+    </div>
+    <div class="grid2">
+      <div>
+        <label for="hour">发布时间（整点，0–23）</label>
+        <select id="hour"></select>
+      </div>
+      <div>
+        <label for="has_prior">该作者此前是否有作品（观察窗内）</label>
+        <select id="has_prior"><option value="0">无此前作品（约占 87%）</option><option value="1">有此前作品</option></select>
+      </div>
+      <div>
+        <label for="is_weekend">是否周末发布</label>
+        <select id="is_weekend"><option value="0">工作日</option><option value="1">周末</option></select>
+      </div>
+      <div>
+        <label for="prior_n">此前作品篇数（仅「有」时生效）</label>
+        <input id="prior_n" type="number" min="1" max="13" value="1">
+      </div>
+    </div>
+    <div class="row-btn">
+      <button id="go">预测档位</button>
+      <button id="clr" class="ghost">清空</button>
+      <span class="hint">快捷示例：</span>
+      <button class="ghost ex" data-t="学会这 5 个提示词，AI 出图效率翻 10 倍">示例 A</button>
+      <button class="ghost ex" data-t="2026 最新 AI 工具合集，打工人一定要码住">示例 B</button>
+      <button class="ghost ex" data-t="即梦，求租会员一天">示例 C（短标题）</button>
+    </div>
+    <div id="err" class="err"></div>
+  </div>
+
+  <div class="card" id="outCard" style="display:none">
+    <div class="res" id="res"></div>
+    <div id="flag"></div>
+  </div>
+
+  <div class="card">
+    <b style="font-size:14px">口径与边界（和报告一致，不在这里换一套说法）</b>
+    <table class="cmp" id="cmp"></table>
+    <ul class="foot">
+      <li><b>标签</b>：comp = 0.45·点赞分位 + 0.35·收藏分位 + 0.20·评论分位（1,045 篇合格样本内百分位秩）；再除以同题材训练期参照中位数得 multiplier，按训练期 1/3、2/3 分位切三档（0.7433 / 1.2036）。</li>
+      <li><b>为什么不能叫「爆款概率」</b>：高类是「同题材相对位置靠前」，测试集 209 条里真高只有 60 条；模型判「高」的精确率 0.271，判「高」时约 7 成是错的。</li>
+      <li><b>系统性偏差</b>：图文、短标题（≤12 字）高潜严重漏报（漏报率 0.788 / 1.000）；视频、长标题过度判高（误报率 0.606 / 0.677）。给短标题打高分的把握尤其要打折。</li>
+      <li><b>账号历史缺省</b>：「有此前作品」时，其此前作品相对表现统一填训练缺省 0.5（仅 13% 样本有历史，这个特征很弱）；「此前作品篇数」只取 1–13 篇（训练集最大值）。</li>
+      <li><b>盲测提醒</b>：20 条两阶段盲测中，纯人工 0.250 → 看模型后 0.450，仍略低于纯模型 0.500——人会纠偏也会盲信，模型只能当第二意见。</li>
+      <li><b>时间外有效性</b>：训练截止 2026-12-03；越往后新梗/新词越多，效果没有验证过。</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+let META = null;
+const $ = id => document.getElementById(id);
+const fmt = p => (p*100).toFixed(1) + '%';
+
+async function boot(){
+  const r = await fetch('/api/meta'); META = await r.json();
+  $('kw').innerHTML = META.kws.map(k => `<option>${k}</option>`).join('');
+  let h = '';
+  for (let i=0;i<24;i++) h += `<option value="${i}" ${i===20?'selected':''}>${String(i).padStart(2,'0')}:00</option>`;
+  $('hour').innerHTML = h;
+  const rep = META.report;
+  $('cmp').innerHTML = `<tr><th>模型</th><th>C</th><th>测试 Macro-F1（95% CI）</th><th>测试 Acc</th><th>高类 P / R</th></tr>` +
+    `<tr><td>上下文 + 文本（本页左列，吃标题）</td><td>${rep.ctx_text.C}</td><td>${rep.ctx_text.test_macro_f1}（${rep.ctx_text.ci_low}–${rep.ctx_text.ci_high}）</td><td>${rep.ctx_text.test_acc}</td><td>${rep.ctx_text.high_precision} / ${rep.ctx_text.high_recall}</td></tr>` +
+    `<tr><td>仅上下文（本页右列，不看标题文字）</td><td>${rep.ctx_only.C}</td><td><b>${rep.ctx_only.test_macro_f1}</b>（${rep.ctx_only.ci_low}–${rep.ctx_only.ci_high}）</td><td>${rep.ctx_only.test_acc}</td><td>${rep.ctx_only.high_precision} / ${rep.ctx_only.high_recall}</td></tr>` +
+    `<tr><td colspan="5" style="color:#5b6474">训练 ${META.meta.train_n} 条（${META.meta.train_start} → ${META.meta.train_end}）｜锁死测试 ${META.meta.test_n} 条（${META.meta.test_start} → ${META.meta.test_end}）｜基线：三档各占 1/3</td></tr>`;
+}
+
+function bar(p){
+  const order = [['低','s-low'],['中','s-mid'],['高','s-high']];
+  return `<div class="stack">` + order.map(([k,c]) => {
+    const v = p[k]; return v < 0.07 ? '' : `<span class="${c}" style="width:${(v*100).toFixed(2)}%">${v>=0.13 ? k+' '+fmt(v) : ''}</span>`;
+  }).join('') + `</div>`;
+}
+
+function col(title, tag, r){
+  const pred = r.tier;
+  const cls = pred === '高' ? 'color:#c23434' : pred === '中' ? 'color:#8a5a00' : 'color:#3c4657';
+  return `<div class="col"><h3>${title}</h3><div class="tag">${tag}</div>${bar(r.p)}
+    <div class="verdict">判为 <b style="${cls}">「${pred}」</b></div>
+    <div class="kv"><span>低 ${r.p['低'].toFixed(3)}</span><span>中 ${r.p['中'].toFixed(3)}</span><span>高 ${r.p['高'].toFixed(3)}</span></div></div>`;
+}
+
+async function predict(){
+  const title = $('title').value.trim();
+  if (!title){ $('err').textContent = '请先输入一个标题。'; return; }
+  $('err').textContent = ''; $('go').disabled = true;
+  try{
+    const resp = await fetch('/api/predict', {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({title, kw:$('kw').value, is_video:+$('is_video').value, hour:+$('hour').value,
+                            is_weekend:+$('is_weekend').value,
+                            has_prior:+$('has_prior').value, prior_n:+$('prior_n').value || 1})});
+    const d = await resp.json();
+    if (!d.ok){ $('err').textContent = d.error || '预测失败'; return; }
+    $('outCard').style.display = '';
+    $('res').innerHTML = col('上下文 + 文本', '吃标题 + 题材/形式/时段/账号历史；测试 Macro-F1 0.356', d.preds.ctx_text)
+                       + col('仅上下文', '完全不看你写的标题文字；测试 Macro-F1 0.436', d.preds.ctx_only);
+    let fl = '';
+    if (d.preds.ctx_text.tier !== d.preds.ctx_only.tier){
+      fl += `<div class="flag"><b>两个模型判断不一致：</b>正是报告说的「文本在时间外没有稳定增量」。按评测结论，<b>以右列「仅上下文」为准</b>，左列只能说明这句话让带文本的模型怎么想。</div>`;
+    }
+    if (d.truncated) fl += `<div class="flag">标题超过 32 字，已按训练集最长长度截断后再入模（原始 ${d.len} 字）。</div>`;
+    if (d.preds.ctx_text.p['高'] >= 0.5) fl += `<div class="flag">高概率偏高，但注意：长标题与视频最容易被模型过判为「高」（误报率 0.677 / 0.606），别只看这一个数字。</div>`;
+    if (title.length <= 12) fl += `<div class="flag">短标题（≤12 字）：训练里短标题高潜漏报率 1.000，模型系统性地给不高，参考价值很低。</div>`;
+    $('flag').innerHTML = fl;
+  } catch(e){ $('err').textContent = '请求失败：' + e; }
+  finally { $('go').disabled = false; }
+}
+
+$('go').onclick = predict;
+$('clr').onclick = () => { $('title').value=''; $('outCard').style.display='none'; $('flag').innerHTML=''; $('err').textContent=''; };
+document.querySelectorAll('.ex').forEach(b => b.onclick = () => { $('title').value = b.dataset.t; predict(); });
+$('title').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) predict(); });
+boot().then(() => {
+  const q = new URLSearchParams(location.search);
+  if (q.get('demo') === '1') {
+    $('title').value = q.get('t') || '学会这 5 个提示词，AI 出图效率翻 10 倍';
+    if (q.get('kw')) $('kw').value = q.get('kw');
+    if (q.get('video')) $('is_video').value = q.get('video');
+    predict();
+  }
+});
+</script>
+</body>
+</html>
