@@ -40,6 +40,12 @@
   .verdict b{font-size:15px}
   .kv{display:flex;gap:14px;font-size:12.5px;color:var(--sub);margin-top:6px}
   .flag{background:var(--red-bg);border:1px solid #f0c4c4;color:#7d1f1f;border-radius:6px;padding:7px 10px;font-size:12.5px;margin-top:9px}
+  .basis{margin-top:12px;border:1px solid var(--line);border-radius:8px;background:#fafbfe;padding:10px 12px}
+  .basis .bh{font-weight:700;font-size:13.5px;margin-bottom:4px}
+  .basis .brow{display:flex;gap:10px;font-size:13px;line-height:1.65;padding:4px 0;border-top:1px dashed #e6eaf2}
+  .basis .brow:first-of-type{border-top:0}
+  .basis .bk{flex:0 0 150px;color:var(--sub);font-weight:600}
+  .basis b{color:#111}
   table.cmp{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}
   table.cmp th,table.cmp td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}
   table.cmp th{color:var(--sub);font-weight:600;background:#fafbfe}
@@ -107,6 +113,7 @@
 
   <div class="card" id="outCard" style="display:none">
     <div class="res" id="res"></div>
+    <div id="basis"></div>
     <div id="flag"></div>
   </div>
 
@@ -115,8 +122,8 @@
     <table class="cmp" id="cmp"></table>
     <ul class="foot">
       <li><b>标签</b>：comp = 0.45·点赞分位 + 0.35·收藏分位 + 0.20·评论分位（1,045 篇合格样本内百分位秩）；再除以同题材训练期参照中位数得 multiplier，按训练期 1/3、2/3 分位切三档（0.7433 / 1.2036）。</li>
-      <li><b>为什么不能叫「爆款概率」</b>：高类是「同题材相对位置靠前」，测试集 209 条里真高只有 60 条；模型判「高」的精确率 0.271，判「高」时约 7 成是错的。</li>
-      <li><b>系统性偏差</b>：图文、短标题（≤12 字）高潜严重漏报（漏报率 0.788 / 1.000）；视频、长标题过度判高（误报率 0.606 / 0.677）。给短标题打高分的把握尤其要打折。</li>
+      <li><b>为什么不能叫「爆款概率」</b>：高类是「同题材相对位置靠前」，测试集 209 条里真高只有 60 条；上线默认口径（仅上下文）判「高」的精确率 0.328，判高 67 条里 45 条是误报。</li>
+      <li><b>系统性偏差</b>（上线默认口径 · 仅上下文）：图文、短标题（≤12 字）高潜严重漏报（漏报率 0.909 / 0.750）；视频判「高」误报率 0.561。带文本模型复核方向一致（0.788 / 1.000；0.606）。</li>
       <li><b>账号历史缺省</b>：「有此前作品」时，其此前作品相对表现统一填训练缺省 0.5（仅 13% 样本有历史，这个特征很弱）；「此前作品篇数」只取 1–13 篇（训练集最大值）。</li>
       <li><b>盲测提醒</b>：20 条两阶段盲测中，纯人工 0.250 → 看模型后 0.450，仍略低于纯模型 0.500——人会纠偏也会盲信，模型只能当第二意见。</li>
       <li><b>时间外有效性</b>：训练截止 2026-12-03；越往后新梗/新词越多，效果没有验证过。</li>
@@ -176,15 +183,42 @@ async function predict(){
       fl += `<div class="flag"><b>两个模型判断不一致：</b>正是报告说的「文本在时间外没有稳定增量」。按评测结论，<b>以右列「仅上下文」为准</b>，左列只能说明这句话让带文本的模型怎么想。</div>`;
     }
     if (d.truncated) fl += `<div class="flag">标题超过 32 字，已按训练集最长长度截断后再入模（原始 ${d.len} 字）。</div>`;
-    if (d.preds.ctx_text.p['高'] >= 0.5) fl += `<div class="flag">高概率偏高，但注意：长标题与视频最容易被模型过判为「高」（误报率 0.677 / 0.606），别只看这一个数字。</div>`;
-    if (title.length <= 12) fl += `<div class="flag">短标题（≤12 字）：训练里短标题高潜漏报率 1.000，模型系统性地给不高，参考价值很低。</div>`;
+    if (d.preds.ctx_text.p['高'] >= 0.5) fl += `<div class="flag">带文本模型给的高概率偏高，但注意：它测试集高类查准率只有 0.271，判「高」约七成是误报，别只看这一个数字。</div>`;
+    if (title.length <= 12) fl += `<div class="flag">短标题（≤12 字）：上线默认口径下短标题高潜漏报率 0.750（带文本模型 1.000），模型系统性地给不高，参考价值很低。</div>`;
+    const pct = x => (x*100).toFixed(1)+'%';
+    const right = d.preds.ctx_only, left = d.preds.ctx_text;
+    const agree = left.tier === right.tier;
+    const tlen = title.length;
+    const inp = `标题 ${d.len} 字 ｜ 题材「${$('kw').value}」｜ ${$('is_video').value==='1'?'视频':'图文'} ｜ ${String($('hour').value).padStart(2,'0')}:00 ${$('is_weekend').value==='1'?'周末':'工作日'} ｜ 账号${$('has_prior').value==='1'?'有':'无'}此前作品`;
+    const dist = r => `低 ${pct(r.p['低'])} · 中 ${pct(r.p['中'])} · 高 ${pct(r.p['高'])}`;
+    let rv = '';
+    if (right.tier === '高'){
+      rv = `判「高」：编辑必须打开封面与选题确认后签字，方可进入制作；<b>不得仅凭本条结果定稿</b>——测试集上判「高」约七成是误报（高类查准率 ${META.report.ctx_only.high_precision}）。`;
+    } else if (right.tier === '中'){
+      rv = '判「中」：只作同题材内的排序线索，<b>不得据此淘汰</b>；编辑按常规选题会判断，有疑义时人工先判、再看模型。';
+    } else {
+      rv = '判「低」：只作排序线索，<b>不得据此淘汰</b>；图文与短标题的高潜常被系统低估（测试漏报率 0.909 / 0.750），须人工复核后再定。';
+    }
+    let bh = `<div class="basis"><div class="bh">判断依据（系统实时算了什么）</div>`;
+    bh += `<div class="brow"><span class="bk">① 模型看到的输入</span><span>${inp}。<b>右列默认口径不看标题文字</b>，左列把标题逐字编码后入模。</span></div>`;
+    bh += `<div class="brow"><span class="bk">② 默认口径 · 仅上下文</span><span>${dist(right)} → 取最大判 <b>「${right.tier}」</b>（测试 Macro-F1 ${right.test_macro_f1}，高类查准率 ${META.report.ctx_only.high_precision}）</span></div>`;
+    bh += `<div class="brow"><span class="bk">③ 对照 · 带标题文本</span><span>${dist(left)} → 判 <b>「${left.tier}」</b>，与默认口径${agree ? '一致' : '<b>不一致：文本在时间外没有稳定增量，按评测结论以右列为准</b>'}（测试 Macro-F1 ${left.test_macro_f1}）</span></div>`;
+    bh += `<div class="brow"><span class="bk">④ 规则来源</span><span>三档切点与风险规则均取自锁死测试集 209 条实测：图文高潜漏报率 0.909、短标题 0.750、视频判高误报率 0.561。</span></div>`;
+    bh += `<div class="brow"><span class="bk">⑤ 人工复核</span><span>${rv}</span></div></div>`;
+    $('basis').innerHTML = bh;
     $('flag').innerHTML = fl;
   } catch(e){ $('err').textContent = '请求失败：' + e; }
   finally { $('go').disabled = false; }
 }
 
 $('go').onclick = predict;
-$('clr').onclick = () => { $('title').value=''; $('outCard').style.display='none'; $('flag').innerHTML=''; $('err').textContent=''; };
+// 输入一变，旧结果立即失效（避免把上一条的结论当成这一条）
+['title','kw','is_video','hour','is_weekend','has_prior','prior_n'].forEach(id => {
+  const el = $(id);
+  const stale = () => { const c = $('outCard'); if (c) c.style.display = 'none'; };
+  el.addEventListener('input', stale); el.addEventListener('change', stale);
+});
+$('clr').onclick = () => { $('title').value=''; $('outCard').style.display='none'; $('basis').innerHTML=''; $('flag').innerHTML=''; $('err').textContent=''; };
 document.querySelectorAll('.ex').forEach(b => b.onclick = () => { $('title').value = b.dataset.t; predict(); });
 $('title').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) predict(); });
 boot().then(() => {
