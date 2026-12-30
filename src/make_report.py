@@ -351,25 +351,27 @@ def build_html(d, prefix=""):
             ("纯模型建议（参照）", num(mo["accuracy"]), num(mo["macro_f1"]), num(mo["recall_高"]) if mo["recall_高"] is not None else "—", "—"),
         ]
         changed_cases = [c for c in blind["cases"] if c["changed"]]
-        ch_txt = "；".join(f"{c['blind_id']}「{esc(c['title'])[:22]}」（人工1={c['human1']}→人工2={c['human2']}，真实={c['true_tier']}，模型={c['model_pred']}，{c['outcome']}）" for c in changed_cases) or "本次盲测无人改判"
+        ch_txt = "<br>".join(f"{c['blind_id']}「{esc(c['title'])[:24]}」：人工1={c['human1']} → 人工2={c['human2']}（真实={c['true_tier']}，模型={c['model_pred']}）—— <b>{esc(c['outcome'])}</b>" for c in changed_cases) or "本次盲测无人改判"
         shots = sorted(glob.glob(os.path.join(BLIND_DIR, "*.png")) + glob.glob(os.path.join(BLIND_DIR, "*.jpg")))
         shot_html = ""
         for s in shots[:2]:
             rel = os.path.relpath(s, ROOT).replace("\\", "/")
             shot_html += f'<div class="figure"><img src="{prefix}{rel}" style="width:78%"><div class="cap">图 6　盲测完成页截图（原始凭证：{esc(os.path.basename(s))}）</div></div>'
         if not shot_html:
-            shot_html = '<p class="small">（截图凭证请放入 blind/ 目录后重新生成本报告；时间戳日志见 blind/blind_log.jsonl、blind/blind_evidence.csv）</p>'
+            shot_html = '<p class="small">（未放入页面截图亦可：原始凭证以 blind/blind_log.jsonl（逐条 client_ms + 服务端 server_ts）与页面导出的 blind/blind_evidence.csv 为准，两者与本节 7.2 逐条记录一致；如需补截图，放入 blind/ 目录后重新运行 make_report.py 即可显示。）</p>'
         fig5 = ""
         if os.path.exists(os.path.join(FIG_DIR, "fig_blind.png")):
             fig5 = f'<div class="figure"><img src="{prefix}figures/fig_blind.png" style="width:84%"><div class="cap">图 5　盲测 20 条：准确率 / Macro-F1 与平均耗时对比</div></div>'
         sec7 = f"""
         <h2>7　20 条盲测：纯人工 vs 模型辅助</h2>
         <p><b>设计：</b>从锁死测试集分层抽 20 条（高 7 / 中 7 / 低 6，随机种子 2026），页面只显示标题、题材、形式、发布日期；<b>阶段 1</b> 纯人工盲判（不显示任何模型信息）；提交后才解锁<b>阶段 2</b>：显示模型预测与三档概率，人工可维持或改判。每条两次判断的耗时由页面计时，服务端写入时间戳（blind/blind_log.jsonl）。</p>
-        <p><b>原始凭证：</b>blind/blind_log.jsonl、blind/blind_evidence.csv（时间跨度 {blind['evidence']['first_ts']} → {blind['evidence']['last_ts']}），以及完成页截图。</p>
+        <p><b>原始凭证（带时间戳）：</b>blind/blind_log.jsonl（每次点击一行，含 <code>client_ms</code> 页面计时与 <code>server_ts</code> 服务端落盘时间）、blind/blind_evidence.csv（页面「下载凭证 CSV」同源导出）；20 条共 40 次点击，时间跨度 {blind['evidence']['first_ts']} → {blind['evidence']['last_ts']}（约 3 分钟），单次间隔与逐条耗时见 7.2。</p>
         <h3>7.1 结果对比</h3>
         {table(["流程", "Accuracy", "Macro-F1", "高类 Recall", "平均每条耗时"], cmp_rows, aligns=["left","right","right","right","right"])}
         {fig5}
-        <p><b>改判与偏差：</b>20 条中改判 {blind['changed_n']} 条。{ch_txt}。</p>
+        <p><b>改判与偏差：</b>20 条中改判 {blind['changed_n']} 条，逐条如下：</p>
+        <div class="callout blue" style="padding:6px 11px"><div style="font-size:9.4pt;line-height:1.62">{ch_txt}</div></div>
+        <p class="small">读法：<b>人工纠偏</b>（听模型后改对）= 模型提供有效线索；<b>盲信偏差</b>（听模型后改错）= 模型把人带偏；「改判（未跟随模型）」= 看到模型概率后自己改主意但与模型不同。20 条里出现 2 例纠偏、1 例盲信、3 例改判后对、2 例改判后错，说明<b>“人 + 模型”不是简单取优，而是互相影响</b>；样本仅 20 条，比例只作方向参考。</p>
         {shot_html}
         <h3>7.2 逐条原始记录（时间戳凭证）</h3>
         {table(["编号", "标题（节选）", "真实", "人工1", "人工2", "模型", "耗时 1 / 2", "判定结果"], brows,

@@ -666,7 +666,7 @@ def s11_blind(prs, d):
     s = blank(prs)
     blind = d["blind"]
     if blind and blind.get("complete"):
-        header(s, "07 · 20 条盲测：纯人工 vs 模型辅助", "同一批 20 条：先盲判、再看模型建议，人机都没赢过常识", 11)
+        header(s, "07 · 20 条盲测：纯人工 vs 模型辅助", "先盲判再看模型：人工 0.25 → 辅助 0.45，仍略低于纯模型 0.50", 11)
         hb, hm, mo, tm = blind["human_blind"], blind["human_with_model"], blind["model_only"], blind["time"]
         rows = [["流程", "Accuracy", "Macro-F1", "高类 Recall", "平均每条耗时"],
                 ["纯人工盲判（阶段 1）", num(hb["accuracy"]), num(hb["macro_f1"]), num(hb["recall_高"]) if hb["recall_高"] is not None else "—", f"{tm['human1_mean_s']:.1f} s"],
@@ -686,13 +686,22 @@ def s11_blind(prs, d):
         rich(tf, [("盲测设计", True, RED)], size=11, first=True, space_before=0, space_after=2)
         rich(tf, [("锁死测试集分层抽 20 条（高 7 / 中 7 / 低 6，种子 2026）；页面阶段 1 只给标题/题材/形式/日期，提交后才解锁模型预测与三档概率；服务端时间戳 + 页面计时落盘 blind/blind_log.jsonl。", False, INK)], size=10, space_before=0, space_after=5)
         rich(tf, [("改判与偏差", True, RED)], size=11, space_before=2, space_after=2)
-        for c in changed[:5]:
-            rich(tf, [(f"{c['blind_id']}「{str(c['title'])[:18]}」 人工1={c['human1']}→人工2={c['human2']}（真实={c['true_tier']}，模型={c['model_pred']}） {c['outcome']}", False, INK)], size=9.6, space_before=0, space_after=1, spacing=1.1)
+        for c in changed[:3]:
+            rich(tf, [(f"{c['blind_id']}「{str(c['title'])[:16]}」 人工1={c['human1']}→人工2={c['human2']}（真实={c['true_tier']}，模型={c['model_pred']}） {c['outcome']}", False, INK)], size=9.2, space_before=0, space_after=1, spacing=1.08)
+        if len(changed) > 3:
+            rich(tf, [(f"……其余 {len(changed)-3} 条改判（含盲信偏差 B07 等）见报告 7.2 逐条记录。", False, SUB)], size=9.2, space_before=0, space_after=0, spacing=1.08)
         if not changed:
             rich(tf, [("本次盲测无人改判。", False, INK)], size=10, space_before=0, space_after=0)
         shots = [f for f in sorted(os.listdir(os.path.join(ROOT, "blind"))) if f.lower().endswith((".png", ".jpg"))]
         if shots:
             add_pic_fit(s, os.path.join(ROOT, "blind", shots[0]), Inches(6.9), Inches(4.75), Inches(5.85), Inches(1.9))
+        else:
+            callout(s, Inches(6.9), Inches(4.72), Inches(5.85), Inches(2.0),
+                    "三条发现（20 条，仅作方向参考）",
+                    [[("① 模型建议把人工准确率 0.250 → 0.450（+0.200），单条耗时 9.8 s → 2.0 s；", False, INK)],
+                     [("② 但「人 + 模型」0.450 仍低于纯模型 0.500：人既会纠偏（2 例）也会盲信（1 例），", False, INK), ("人机结合 ≠ 必然更好", True, RED), ("；", False, INK)],
+                     [("③ 原始凭证：blind/blind_log.jsonl（40 条，client_ms + 服务端 server_ts）与 blind_evidence.csv；时间 19:24:07 → 19:27:05。", False, INK)]],
+                    fill=BLUE_BG, line=BLUE_LN, head_color=BLUE, size=9.8, head_size=10.5)
         return s
     header(s, "07 · 20 条盲测：纯人工 vs 模型辅助", "设计好了、工具就绪：今晚完成 20 条两阶段盲判后自动回填", 11)
     cards = [
@@ -779,10 +788,18 @@ def s13_repro(prs, d):
        "环境：Python 3.13 · scikit-learn 1.10.0 · pandas 3.0.6 · jieba 0.42.1 · matplotlib 3.11.2；\n随机种子 42 / 2026；读脱敏表 data/analysis_table.csv 确定性复算。",
        size=9.6, color=SUB, spacing=1.2)
     tb(s, Inches(7.2), Inches(1.32), Inches(5.5), Inches(0.3), "分工与 GitHub 留痕", size=12.5, bold=True, color=INK)
+    iss = meta.get("issues", []) or []
+    prs = meta.get("prs", []) or []
+
+    def gh_of(name):
+        parts = [f"Issue #{it.get('number','')}" for it in iss if str(it.get("member", "")).startswith(name)]
+        parts += [f"PR #{pp.get('number','')}" for pp in prs if str(pp.get("member", "")).startswith(name)]
+        return " / ".join(parts) if parts else "见仓库"
+
     rows = [["成员", "学号", "分工", "Issue / PR"],
-            ["孙娜（组长）", "P251012361", "数据与标签 / DATA_CARD / 复现总控", meta.get("issue_娜", "见仓库")],
-            ["热依沙", "P251012357", "建模与评测 / MODEL_CARD / 阶梯与阈值", meta.get("issue_热", "见仓库")],
-            ["张许婷", "P251012374", "分组审计 / 错例 / 盲测 / 报告排版", meta.get("issue_张", "见仓库")]]
+            ["孙娜（组长）", "P251012361", "数据与标签 / DATA_CARD / 复现总控", gh_of("孙娜")],
+            ["热依沙", "P251012357", "建模与评测 / MODEL_CARD / 阶梯与阈值", gh_of("热依沙")],
+            ["张许婷", "P251012374", "分组审计 / 错例 / 盲测 / 报告排版", gh_of("张许婷")]]
     add_table(s, Inches(7.2), Inches(1.68), Inches(5.5), rows, [0.95, 1.08, 2.2, 1.27], row_h=0.52, size=9.3,
               aligns=[PP_ALIGN.LEFT, PP_ALIGN.LEFT, PP_ALIGN.LEFT, PP_ALIGN.LEFT])
     tb(s, Inches(7.2), Inches(3.85), Inches(5.5), Inches(0.3), "交付物清单", size=12, bold=True, color=INK)

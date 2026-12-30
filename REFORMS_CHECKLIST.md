@@ -21,9 +21,9 @@
 | 15 | ≥1 个维度分组误差审计（误报率/漏报率） | ✅ | 内容形式/标题长度/题材热度/账号历史 4 维；测试集 + 训练 OOF 同向验证；`subgroup_audit.csv`、报告 §5 |
 | 16 | ≥20 条误报/漏报归类 | ✅ | 10 误报 + 10 漏报，A–F 六类人工归类；`error_cases_labeled.csv`、`error_case_summary.csv` |
 | 17 | 混杂因素与人工把关底线清单 | ✅ | 8 条混杂因素 + 5 条人工底线；报告 §8、`MODEL_CARD.md` §8–9 |
-| 18 | 20 条纯人工 vs 模型辅助盲测 | ⏳ | 工具 `src/blind_test.py`；日志 `blind/blind_log.jsonl`；完成后 `analyze_blind.py` 自动回填报告 §7 |
-| 19 | 盲测保留带时间戳的原始凭证 | ⏳ | 服务端 `server_ts` + 客户端 `client_ms` 落盘 jsonl；完成页截图存 `blind/` |
-| 20 | 至少 1 例盲信偏差或人工纠偏分析 | ⏳ | `analyze_blind.py` 的七类结局判定（含「人工纠偏」「盲信偏差」），报告 §7 自动输出 |
+| 18 | 20 条纯人工 vs 模型辅助盲测 | ✅ | 完成于 2026-12-30 19:24–19:27；纯人工 Acc 0.250 / 辅助 0.450 / 纯模型 0.500；`outputs/blind_results.json`、`blind_comparison.csv` |
+| 19 | 盲测保留带时间戳的原始凭证 | ✅ | `blind/blind_log.jsonl`（40 条，`client_ms` + `server_ts`）、`blind/blind_evidence.csv`；报告 §7.2 逐条列出 |
+| 20 | 至少 1 例盲信偏差或人工纠偏分析 | ✅ | 人工纠偏 2 例（B02、B17）、盲信偏差 1 例（B07）；报告 §7「改判与偏差」 |
 | 21 | 如实报告负结果（不夸大） | ✅ | 文本特征时间外无增量、ctx_only 反超 ctx_text、utility 为负，均写入摘要与报告 |
 | 22 | 一键复现命令 | ✅ | `README.md`「一键复现」；`python src/evaluate.py` 起全链 |
 | 23 | 版本与环境固定 | ✅ | `requirements.txt`（pandas 3.0.6 / sklearn 1.10.0 等）、随机种子 42 / 2026 |
