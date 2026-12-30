@@ -70,6 +70,8 @@ pip install -r requirements.txt && python src/evaluate.py && python src/annotate
 
 ## 20 条盲测怎么跑
 
+> 已完成：2026-12-30 19:24–19:27 由组员本人完成 20 条 × 2 阶段，原始记录在 `blind/blind_log.jsonl`（40 行）与 `blind/blind_evidence.csv`，字段说明见 `blind/README.md`。重新运行会向日志追加记录，重跑前请先备份。
+
 ```bash
 python src/blind_test.py --open        # 启动 http://127.0.0.1:8771/ 并打开浏览器
 # 页面逐条：阶段 1 纯人工盲判（只显示标题/题材/形式/日期）→ 提交 → 阶段 2 显示模型预测与三档概率，可选维持或改判
@@ -92,6 +94,7 @@ python src/analyze_blind.py && python src/make_charts.py && python src/make_repo
 | 高类混淆（TP / FN / FP / TN） | 23 / 37 / 62 / 87 |
 | 训练 OOF 最优判高阈值 t* | 0.35（OOF Macro-F1 0.457；测试 0.340，不优于 argmax） |
 | 代价效用 utility（3TP−3FN−FP，测试 argmax） | −104（任何阈值均为负） |
+| 盲测 20 条 Accuracy（纯人工 / 模型辅助 / 纯模型） | 0.250 / 0.450 / 0.500（改判 8 条：人工纠偏 2、盲信偏差 1） |
 
 明细见 `outputs/`（`metrics.json`、`cv_summary.csv`、`test_metrics.csv`、`test_confusion_final.csv`、`test_classification_report.csv`、`threshold_table.csv`、`subgroup_audit.csv`、`error_cases_labeled.csv`、`blind_results.json`、`blind_comparison.csv`）。
 
