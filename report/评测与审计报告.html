@@ -1,0 +1,239 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<title>小红书爆款标题预测分类器 · 评测与审计报告</title><style>
+@page { size: A4; margin: 15mm 14mm 16mm 14mm; }
+* { box-sizing: border-box; }
+html, body { margin:0; padding:0; }
+body { font-family: "Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif; color:#1b2030;
+  font-size: 10.4pt; line-height: 1.68; }
+a { color:#2748c9; text-decoration:none; word-break:break-all; }
+.cover { padding: 18px 0 8px; border-bottom: 2.5px solid #e0384f; margin-bottom: 16px; }
+.kicker { color:#e0384f; font-weight:700; font-size: 10pt; letter-spacing:.12em; }
+h1 { font-size: 25pt; margin: 6px 0 6px; letter-spacing:-.01em; line-height:1.25; }
+.sub { color:#5b6478; font-size: 10.5pt; margin: 0 0 10px; }
+.members { font-size: 9.6pt; color:#3c465c; }
+.members b { color:#1b2030; }
+h2 { font-size: 14.5pt; margin: 26px 0 8px; padding: 6px 0 5px 10px; border-left: 4px solid #e0384f;
+  background: #fbf4f5; page-break-after: avoid; }
+h3 { font-size: 11.4pt; margin: 15px 0 5px; color:#1b2030; page-break-after: avoid; }
+p { margin: 4px 0 7px; }
+ul, ol { margin: 4px 0 8px; padding-left: 20px; }
+li { margin: 2px 0; }
+.small { font-size: 9pt; color:#6a7288; }
+.tag { display:inline-block; font-size:8.6pt; padding:1px 7px; border-radius:99px; background:#f1f3f9; color:#444d63; margin-right:4px;}
+.kpis { display:grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px 0 4px; }
+.kpi { border:1px solid #e3e7f0; border-radius: 9px; padding: 8px 10px; background:#fbfcfe; }
+.kpi .v { font-size: 15.5pt; font-weight: 800; color:#c2263f; line-height:1.2; font-variant-numeric: tabular-nums;}
+.kpi .v.b { color:#2748c9; }
+.kpi .t { font-size: 8.4pt; color:#6a7288; line-height:1.35; }
+table.tbl { width:100%; border-collapse: collapse; margin: 7px 0 10px; font-size: 8.9pt; page-break-inside: auto; }
+table.tbl th { background:#f3f5fa; border-bottom:1.5px solid #cfd6e4; padding: 3px 5px; font-weight:700; text-align:left; }
+table.tbl td { border-bottom:1px solid #e7eaf1; padding: 3px 5px; vertical-align: top; }
+table.tbl tr { page-break-inside: avoid; }
+table.tbl th.right, table.tbl td.right { text-align:right; }
+table.tbl th.center, table.tbl td.center { text-align:center; }
+table.tbl tr.best td { background:#fff4f5; font-weight:700; }
+table.fields th:nth-child(1), table.fields td:nth-child(1) { width:15%; }
+table.fields th:nth-child(2), table.fields td:nth-child(2) { width:19%; }
+table.fields th:nth-child(3), table.fields td:nth-child(3) { width:10%; white-space:nowrap; }
+table.fields th:nth-child(4), table.fields td:nth-child(4) { width:32%; }
+table.fields th:nth-child(5), table.fields td:nth-child(5) { width:24%; }
+table.errs th:nth-child(1), table.errs td:nth-child(1) { width:5%; white-space:nowrap; }
+table.errs th:nth-child(2), table.errs td:nth-child(2) { width:6%; white-space:nowrap; }
+table.errs th:nth-child(3), table.errs td:nth-child(3) { width:21%; }
+table.errs th:nth-child(4), table.errs td:nth-child(4) { width:10%; }
+table.errs th:nth-child(5), table.errs td:nth-child(5) { width:5%; white-space:nowrap; }
+table.errs th:nth-child(6), table.errs td:nth-child(6) { width:9%; white-space:nowrap; }
+table.errs th:nth-child(7), table.errs td:nth-child(7) { width:5%; white-space:nowrap; }
+table.errs th:nth-child(8), table.errs td:nth-child(8) { width:5%; white-space:nowrap; }
+table.errs th:nth-child(9), table.errs td:nth-child(9) { width:34%; }
+.callout { border:1px solid #f3c9cf; background:#fff6f7; border-radius: 8px; padding: 8px 11px; margin: 9px 0; }
+.callout.blue { border-color:#cdd8f5; background:#f4f7ff; }
+.callout.amber { border-color:#f2ddb3; background:#fffaf0; }
+.callout b.h { display:block; font-size: 9.4pt; margin-bottom: 2px; }
+.grid2 { display:grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.figure { margin: 8px 0 10px; text-align:center; page-break-inside: avoid; }
+.figure img { max-width: 100%; }
+.figure .cap { font-size: 8.8pt; color:#6a7288; margin-top: 2px; }
+.pb { page-break-before: always; }
+code { font-family: Consolas, "Courier New", monospace; font-size: 9pt; background:#f2f4f8; padding: 0 3px; border-radius: 3px; }
+pre { font-family: Consolas, "Courier New", monospace; font-size: 8.8pt; background:#f6f8fb; border:1px solid #e3e7f0;
+  border-radius: 7px; padding: 8px 10px; overflow-x:hidden; white-space: pre-wrap; margin: 5px 0 8px; }
+.two { display:grid; grid-template-columns: 1fr 1fr; gap: 10px 18px; }
+.foot { margin-top: 22px; padding-top: 8px; border-top:1px solid #dfe3ec; color:#7b8499; font-size: 8.6pt; }
+</style></head><body>
+
+    <div class="cover">
+      <div class="kicker">《大数据与人工智能》课程实践 · 分类器建模与评测报告</div>
+      <h1>小红书爆款标题预测分类器<br>评测与审计报告</h1>
+      <p class="sub">岗位对标：小红书内容运营 / 新媒体编辑（AI 内容赛道）· 分析单元：1 篇笔记 · 有效样本 1,045 篇</p>
+      <div class="members"><b>组号：</b>第十二组　　<b>孙娜</b>（P251012361）　<b>热依沙</b>（P251012357）　<b>张许婷</b>（P251012374）　　<b>仓库：</b><a href="https://github.com/nanasun10086/（待创建）">https://github.com/nanasun10086/（待创建）</a>　　<b>日期：</b>2026-12-30</div>
+    </div>
+    
+
+    <div class="kpis">
+      <div class="kpi"><div class="v">1,045</div><div class="t">有效样本（观察窗 14–120 天）<br>原始 2,855 条 → 排除 1,810 条</div></div>
+      <div class="kpi"><div class="v">836 / 209</div><div class="t">训练集 / 锁死测试集<br>按发布时间 80/20 切分</div></div>
+      <div class="kpi"><div class="v">0.198</div><div class="t">最笨基线（多数类）测试 Macro-F1</div></div>
+      <div class="kpi"><div class="v">0.356</div><div class="t">最终方案（上下文+文本）测试 Macro-F1<br>95% CI [0.292, 0.422]</div></div>
+    </div>
+    <div class="callout">
+      <b class="h">一页结论（诚实版）</b>
+      ① 三档阶梯在训练集 CV 上成立：最笨基线 0.166 → 仅上下文 0.435 → 上下文+文本 0.449；
+      ② 但在<b>锁死的时间外测试集</b>上排序反转：仅上下文 0.436 &gt; 上下文+文本 0.356 &gt; 仅文本 0.319 &gt; 最笨基线 0.198，
+      文本特征的增益没有在时间外复现，<b>不能宣称“加了文本更好”</b>；部署默认建议用更简单的「仅上下文」；
+      ③ 分组审计发现系统性偏差：模型对<b>图文</b>与<b>短标题（≤12 字）</b>的高潜严重漏报（漏报率 79% / 100%），对<b>视频</b>与<b>长标题</b>过度判高（误报率 61% / 68%）；这些只能作为“第二意见”，高潜拍板必须人工看封面与选题。
+    </div>
+    
+
+    <h2>1　任务、对标岗位与分析单元</h2>
+    <p><b>任务：</b>用「发布前就能拿到的信息」（标题、题材关键词、内容形式、发布时段、账号此前作品）预测一篇小红书 AI 主题笔记在<b>同题材里的相对互动档位</b>（低/中/高），服务于内容运营的<b>选题与标题初筛</b>，同时如实交代模型在哪里不可靠。</p>
+    <p><b>对标岗位与来源（检索日期 2026-12-30，BOSS 直聘公开职位描述）：</b></p>
+    <ul>
+      <li>郑州轼逸文化「小红书内容运营（科技类）」：跟踪 AI、互联网赛道热点策划选题；掌握笔记 SEO 优化技巧（标题/关键词/标签）；定期输出运营复盘、迭代爆款 SOP。<span class="small">（zhipin.com/job_detail/17a5d788eb52d8e20nR_3Nm0E1FZ.html）</span></li>
+      <li>广州莱可辅料「小红书内容运营（审美导向 / AI 智能体应用方向）」：独立完成选题策划与文案；用 AI 工具做爆款标题生成与脚本优化；做数据复盘。<span class="small">（zhipin.com/job_detail/5100525dcb9a26e50nZz29W1FlRW.html）</span></li>
+    </ul>
+    <p><b>岗位动作 ↔ 本任务：</b>岗位每天都在“一次想 10 个标题、挑 2–3 个发”的初筛里做判断；本分类器把这个初筛变成「人工判断 + 模型第二意见」，不替代编辑拍板。</p>
+    <p><b>分析单元：</b>1 篇小红书笔记（一行 = 一条标题 + 语境 + 发布后 14–120 天的互动结果）。<b>有效样本：</b>1,045 篇（原始采集 2,855 篇，去重后按观察窗筛选）。</p>
+    
+
+    <h2>2　数据、观察窗与相对打标</h2>
+    <h3>2.1 采集与发布时间口径</h3>
+    <p>2026-12-28 00:05 在登录态下按 36 个 AI 关键词抓取小红书公开搜索结果（每词向下 5 屏），截获搜索接口 JSON，得 2,855 篇去重笔记（2,574 位作者）。这是<b>搜索结果的便利样本</b>，不是全站随机抽样。</p>
+    <p><b>发布时间从哪来：</b>原始搜索卡片无发布时间，我们用 note_id 前 8 位十六进制按 ObjectId 规则解码（UTC 时间戳）并转北京时间。校验：120 篇补抓详情的日期中，56 篇给出「非编辑于」的绝对月日（其余为“昨天/N 天前/编辑于”），其中 <b>48/56（85.7%）</b> 与解码日期同月同日；不一致多为跨零点、时区或平台显示口径。此数据卡已如实记录该误差来源。</p>
+    <h3>2.2 观察窗（剔除未满稳定观察窗的新内容）</h3>
+    <p>合格样本 = 采集时已发布 <b>14–120 天</b>的笔记：剔除未满 14 天的 1,188 篇（互动仍在爬坡）、超过 120 天的 622 篇（累积时间差异过大）；保留 <b>1,045 篇</b>（932 位作者、36 个题材；发布时间 2026-08-30 至 2026-12-13）。</p>
+    <h3>2.3 标签：相对同题材中位数的倍率（为什么不是同账号历史）</h3>
+    <p>作业优先建议“相对同账号此前历史中位数”。本样本 <b>90.5% 的作者只有 1 篇笔记</b>（2574 位作者中仅 167 位 ≥2 篇），观察窗内只有 136 篇有此前作品——同账号历史基准<b>不可行</b>，若强行使用会丢掉 87% 样本。我们改用「<b>同一关键词（题材）</b>」作参照组，相对倍率同样把“题材冷热/大盘水位”归一掉；作者历史保留为上下文特征。</p>
+    <div class="callout blue">
+      <b class="h">标签公式（四步，全部只用训练期信息定阈值）</b>
+      ① <code>comp = 0.45·q_like + 0.35·q_collect + 0.20·q_comment</code>，q 为合格样本内的百分位秩；<br>
+      ② 按发布时间排序，最近 20% 为<b>锁死测试集</b>；<br>
+      ③ 参照 = 训练期每个题材的 comp 中位数（训练行用留一法排除自己）；<code>multiplier = (comp+0.01)/(参照+0.01)</code>；<br>
+      ④ 档位阈值取<b>训练期 multiplier 的 1/3、2/3 分位</b>：低 &lt; 0.7433，中 0.7433–1.2036，高 &gt; 1.2036。
+    </div>
+    <p class="small">档位分布：训练集 低 279 / 中 278 / 高 279；测试集 低 88 / 中 61 / 高 60（测试期“低”偏多，是时间漂移，后面分析）。「爆款」在本报告中 = <b>相对同题材中位数的高档</b>，不是绝对播放量。</p>
+    <h3>2.4 字段与“预测那一刻拿得到吗”</h3>
+    <table class='tbl fields'><thead><tr><th class='left'>字段</th><th class='left'>含义</th><th class='left'>入模</th><th class='left'>预测时刻可得性（答辩抽问用）</th><th class='left'>用途</th></tr></thead><tbody><tr><td class='left'>title</td><td class='left'>标题文本</td><td class='left'>✔ 是</td><td class='left'>发布时即存在；标题是编辑发布前定好的</td><td class='left'>手工 21 维 + jieba 词级 TF-IDF(1–2gram, 1500 维)</td></tr><tr><td class='left'>kw</td><td class='left'>题材（采集用 AI 关键词）</td><td class='left'>✔ 是</td><td class='left'>选题阶段就定下的赛道</td><td class='left'>OneHot（36 类，min_frequency=5）</td></tr><tr><td class='left'>is_video</td><td class='left'>内容形式（视频/图文）</td><td class='left'>✔ 是</td><td class='left'>发布时确定</td><td class='left'>0/1 数值特征</td></tr><tr><td class='left'>pub_hour → hour_sin/cos</td><td class='left'>发布本地小时（正弦/余弦编码）</td><td class='left'>✔ 是</td><td class='left'>排期时确定；由 note_id 前 8 位十六进制时间戳解码</td><td class='left'>2 维连续特征</td></tr><tr><td class='left'>is_weekend</td><td class='left'>是否周末发布</td><td class='left'>✔ 是</td><td class='left'>排期时确定</td><td class='left'>0/1</td></tr><tr><td class='left'>author_has_prior / author_prior_n_log / author_prior_med</td><td class='left'>账号此前是否有作品、此前作品数、此前作品互动分位中位数（严格早于当前篇）</td><td class='left'>✔ 是</td><td class='left'>只用该账号<b>更早</b>的作品，预测时已存在；覆盖仅 136/1045 篇（13.0%），无历史时中位数填 0.5 并有缺失指示</td><td class='left'>3 维数值特征</td></tr><tr><td class='left'>like / collect / comment</td><td class='left'>点赞/收藏/评论（采集时点快照）</td><td class='left'>✘ 否（仅标签）</td><td class='left'>发布后的结果 → <b>仅用于构造标签 y</b></td><td class='left'>—（只进标签公式）</td></tr><tr><td class='left'>comp / ref_comp / multiplier / tier</td><td class='left'>综合互动分位、题材参照中位数、相对倍率、三档标签</td><td class='left'>✘ 标签</td><td class='left'>由互动量导出，入模即泄漏</td><td class='left'>—（y）</td></tr><tr><td class='left'>note_hash / author_hash</td><td class='left'>脱敏 ID（sha1 前 12 位）</td><td class='left'>✘ 标识</td><td class='left'>仅用于分组切分（author_hash）与对齐，不参赛</td><td class='left'>—</td></tr><tr><td class='left'>age_days</td><td class='left'>采集时距发布的观察天数</td><td class='left'>✘ 筛选</td><td class='left'>用于观察窗筛选（14–120 天）与审计</td><td class='left'>—</td></tr></tbody></table>
+    <p class="small">脱敏：公开版分析表（data/analysis_table.csv）只保留标题与脱敏 ID 哈希，删除作者名、原始 note_id、正文；原始表留在本机不入库。</p>
+    
+
+    <h2>3　防泄漏切分与三档阶梯对照</h2>
+    <h3>3.1 切分协议（测试集一次性、锁死）</h3>
+    <ul>
+      <li><b>按时间切分</b>：发布时间早于 2026-12-03 13:19 的 836 篇为训练集，之后的 209 篇为测试集；测试集在整个建模过程中只跑一次最终评估。</li>
+      <li><b>训练集内部 5 折分组交叉验证</b>（StratifiedGroupKFold，按 author_hash 分组，防同作者跨折泄漏）用于选正则强度 C（网格 0.05/0.1/0.3/0.5/1.0，按 CV Macro-F1 选）与阈值；<b>测试集不参与任何选择</b>。</li>
+      <li>参照中位数、档位阈值只在训练期确定后套用到测试期；标签不使用测试期任何统计量。</li>
+    </ul>
+    <h3>3.2 三档阶梯（同一测试集 n=209，Macro-F1 与高类 P/R）</h3>
+    <table class='tbl'><thead><tr><th class='left'>模型（阶梯）</th><th class='center'>C</th><th class='center'>训练 CV Macro-F1（均值±SD）</th><th class='center'>测试 Macro-F1 [95% CI]</th><th class='right'>高类 Precision</th><th class='right'>高类 Recall</th><th class='right'>高类 F1</th></tr></thead><tbody><tr><td class='left'>最笨基线：多数类</td><td class='center'>—</td><td class='center'>0.166 ± 0.001</td><td class='center'>0.198 [0.174, 0.220]</td><td class='right'>0.000</td><td class='right'>0.000</td><td class='right'>0.000</td></tr><tr><td class='left'>简单规则参考：仅标题长度</td><td class='center'>0.05</td><td class='center'>0.336 ± 0.043</td><td class='center'>0.308 [0.250, 0.361]</td><td class='right'>0.279</td><td class='right'>0.517</td><td class='right'>0.363</td></tr><tr><td class='left'>仅上下文（题材/形式/时段/账号历史）</td><td class='center'>0.1</td><td class='center'>0.435 ± 0.046</td><td class='center'>0.436 [0.367, 0.496]</td><td class='right'>0.328</td><td class='right'>0.367</td><td class='right'>0.346</td></tr><tr><td class='left'>仅文本（手工+TF-IDF）</td><td class='center'>0.05</td><td class='center'>0.396 ± 0.018</td><td class='center'>0.319 [0.257, 0.377]</td><td class='right'>0.276</td><td class='right'>0.400</td><td class='right'>0.327</td></tr><tr><td class='left'>上下文+文本（最终方案）</td><td class='center'>0.05</td><td class='center'>0.449 ± 0.037</td><td class='center'>0.356 [0.292, 0.422]</td><td class='right'>0.271</td><td class='right'>0.383</td><td class='right'>0.317</td></tr></tbody></table>
+    <div class="figure"><img src="../figures/fig_ladder.png" style="width:96%"><div class="cap">图 1　三档阶梯对照：训练集 5 折分组 CV（左）与锁死测试集（右，bootstrap 1000 次 95% CI）</div></div>
+    <div class="callout">
+      <b class="h">相对基线的真实变化（不夸大）</b>
+      测试集上：多数类 0.198 → 仅上下文 0.436（<b>+0.238</b>）→ 上下文+文本 0.356（相对仅上下文 <b>-0.079</b>）。
+      训练 CV 上文本版（0.449）比仅上下文（0.435）略高 0.015，小于 1 个标准差（0.046）；
+      但切到时间外测试集后，上下文+文本<b>反而低了 0.079</b>（两者 CI 重叠）。
+      结论：<b>文本特征（标题手工特征 + TF-IDF）在这批数据上没有带来可复现的增量</b>；主要信号来自题材与形式等上下文。我们仍按预先注册的阶梯把“上下文+文本”作为最终方案报告，但上线默认建议退回更简单的「仅上下文」。
+    </div>
+    <h3>3.3 混淆矩阵（最终方案，测试集 n=209，格内为条数）</h3>
+    <table class='tbl'><thead><tr><th class='left'></th><th class='center'>预测-低</th><th class='center'>预测-中</th><th class='center'>预测-高</th><th class='center'>合计</th></tr></thead><tbody><tr><td class='left'>真-低</td><td class='center'>32</td><td class='center'>23</td><td class='center'>33</td><td class='center'>88</td></tr><tr><td class='left'>真-中</td><td class='center'>12</td><td class='center'>20</td><td class='center'>29</td><td class='center'>61</td></tr><tr><td class='left'>真-高</td><td class='center'>20</td><td class='center'>17</td><td class='center'>23</td><td class='center'>60</td></tr><tr><td class='left'><b>合计</b></td><td class='center'><b>64</b></td><td class='center'><b>60</b></td><td class='center'><b>85</b></td><td class='center'><b>209</b></td></tr></tbody></table>
+    <div class="figure"><img src="../figures/fig_confusion.png" style="width:58%"><div class="cap">图 2　最终模型混淆矩阵（测试集 209 条，格内为条数与行占比）</div></div>
+    <h3>3.4 分类报告（最终方案，测试集）</h3>
+    <table class='tbl'><thead><tr><th class='left'>档位</th><th class='center'>support（条数）</th><th class='center'>Precision</th><th class='center'>Recall</th><th class='center'>F1</th></tr></thead><tbody><tr><td class='left'>低</td><td class='center'>88</td><td class='center'>0.500</td><td class='center'>0.364</td><td class='center'>0.421</td></tr><tr><td class='left'>中</td><td class='center'>61</td><td class='center'>0.333</td><td class='center'>0.328</td><td class='center'>0.331</td></tr><tr><td class='left'>高</td><td class='center'>60</td><td class='center'>0.271</td><td class='center'>0.383</td><td class='center'>0.317</td></tr><tr><td class='left'>宏平均</td><td class='center'>209</td><td class='center'>0.368</td><td class='center'>0.358</td><td class='center'>0.356</td></tr><tr><td class='left'>加权平均</td><td class='center'>209</td><td class='center'>0.385</td><td class='center'>0.359</td><td class='center'>0.365</td></tr></tbody></table>
+    <p class="small">「高」类的分子分母：TP=23（真高且判高）、FN=37（真高未判高）、FP=62（非高被判高）、TN=87。Precision=TP/(TP+FP)=23/85=0.271；Recall=TP/(TP+FN)=23/60=0.383。bootstrap 95% CI：Macro-F1 [0.292, 0.422]，Accuracy [0.297, 0.426]。测试集只有 209 条，CI 宽度约 ±0.06，0.01–0.03 的差异不应过度解读。</p>
+    
+
+    <h2>4　阈值取舍与岗位误判代价</h2>
+    <p><b>岗位代价（示意）：</b>漏报 = 真高潜被判成“非高”→ 编辑放弃或改坏一个好题，损失一次流量机会，记代价 3；误报 = 普通题被判“高”→ 多写一篇或白改一版，记代价 1。三档概率默认按 argmax 判，但我们可以把「判高」的门槛 <code>t</code> 单独下调来换更高召回。</p>
+    <table class='tbl'><thead><tr><th class='center'>阈值 t（p_高 ≥ t 判高）</th><th class='right'>Macro-F1</th><th class='right'>Accuracy</th><th class='right'>高召回</th><th class='right'>高精确</th><th class='right'>高误报率</th><th class='right'>代价效用 3TP−3FN−FP</th></tr></thead><tbody><tr><td class='center'>0.20</td><td class='right'>0.291</td><td class='right'>0.376</td><td class='right'>0.903</td><td class='right'>0.351</td><td class='right'>0.837</td><td class='right'>209</td></tr><tr><td class='center'>0.25</td><td class='right'>0.366</td><td class='right'>0.411</td><td class='right'>0.824</td><td class='right'>0.380</td><td class='right'>0.673</td><td class='right'>168</td></tr><tr><td class='center'>0.30</td><td class='right'>0.421</td><td class='right'>0.439</td><td class='right'>0.710</td><td class='right'>0.412</td><td class='right'>0.508</td><td class='right'>68</td></tr><tr><td class='center'>0.35</td><td class='right'>0.457</td><td class='right'>0.459</td><td class='right'>0.556</td><td class='right'>0.445</td><td class='right'>0.346</td><td class='right'>-100</td></tr><tr><td class='center'>0.40</td><td class='right'>0.441</td><td class='right'>0.441</td><td class='right'>0.394</td><td class='right'>0.449</td><td class='right'>0.242</td><td class='right'>-312</td></tr><tr><td class='center'>0.45</td><td class='right'>0.405</td><td class='right'>0.416</td><td class='right'>0.240</td><td class='right'>0.438</td><td class='right'>0.154</td><td class='right'>-521</td></tr><tr><td class='center'>0.50</td><td class='right'>0.381</td><td class='right'>0.407</td><td class='right'>0.150</td><td class='right'>0.442</td><td class='right'>0.095</td><td class='right'>-638</td></tr><tr><td class='center'>0.55</td><td class='right'>0.351</td><td class='right'>0.400</td><td class='right'>0.072</td><td class='right'>0.465</td><td class='right'>0.041</td><td class='right'>-740</td></tr><tr><td class='center'>0.60</td><td class='right'>0.334</td><td class='right'>0.396</td><td class='right'>0.036</td><td class='right'>0.500</td><td class='right'>0.018</td><td class='right'>-787</td></tr><tr><td class='center'>argmax（默认）</td><td class='right'>0.449</td><td class='right'>0.450</td><td class='right'>0.459</td><td class='right'>0.443</td><td class='right'>0.289</td><td class='right'>-230</td></tr></tbody></table>
+    <div class="figure"><img src="../figures/fig_threshold.png" style="width:82%"><div class="cap">图 3　训练集 OOF 上阈值与召回 / 误报 / Macro-F1 的关系（n=836）</div></div>
+    <div class="callout amber">
+      <b class="h">结论与建议</b>
+      ① 默认 argmax：OOF Macro-F1 0.449、高召回 0.459；<br>
+      ② OOF 上 Macro-F1 最优阈值 <b>t=0.35</b>（OOF Macro-F1 0.457、召回 0.556）——但搬到测试集只得到 Macro-F1 0.340、召回 0.417（相对 argmax 的 0.356 / 0.383 没有稳定改善）；<br>
+      ③ 若运营目标明确“宁可多看几篇也别漏掉高潜”（3:1 代价），把阈值压到 <b>0.30</b>：OOF 召回升到 0.710、FPR 0.508，代价是误报翻倍；<br>
+      ④ 测试集上任何阈值都没有让代价效用转正——<b>模型只配当“第二意见”，不能单独触发发布决策</b>。
+    </div>
+    
+
+    <h2>5　分组误差审计：模型在哪里系统性失灵</h2>
+    <p>以「高」为正类，在测试集按 4 个维度切子组，比较<b>漏报率</b>（真高 → 判非高）与<b>误报率</b>（非高 → 判高）。测试集子组样本小（12–125 条），所以同时给出训练集 OOF（n=836）是否同向——只有两边同向才当作系统偏差。</p>
+    <table class='tbl'><thead><tr><th class='left'>维度</th><th class='left'>子组</th><th class='right'>n(测试)</th><th class='right'>真实高</th><th class='right'>高召回</th><th class='right'>漏报率</th><th class='right'>误报率</th><th class='right'>OOF 漏报率 / 误报率</th></tr></thead><tbody><tr><td class='left'>内容形式</td><td class='left'>图文</td><td class='right'>116</td><td class='right'>33</td><td class='right'>0.212</td><td class='right'>0.788</td><td class='right'>0.265</td><td class='right'>0.733 / 0.179 (n=455)</td></tr><tr><td class='left'>内容形式</td><td class='left'>视频</td><td class='right'>93</td><td class='right'>27</td><td class='right'>0.593</td><td class='right'>0.407</td><td class='right'>0.606</td><td class='right'>0.372 / 0.442 (n=381)</td></tr><tr><td class='left'>标题长度</td><td class='left'>短(≤12字)</td><td class='right'>58</td><td class='right'>16</td><td class='right'>0.000</td><td class='right'>1.000</td><td class='right'>0.095</td><td class='right'>0.859 / 0.102 (n=276)</td></tr><tr><td class='left'>标题长度</td><td class='left'>中(13-20字)</td><td class='right'>104</td><td class='right'>28</td><td class='right'>0.321</td><td class='right'>0.679</td><td class='right'>0.487</td><td class='right'>0.483 / 0.352 (n=406)</td></tr><tr><td class='left'>标题长度</td><td class='left'>长(>20字)</td><td class='right'>47</td><td class='right'>16</td><td class='right'>0.875</td><td class='right'>0.125</td><td class='right'>0.677</td><td class='right'>0.318 / 0.527 (n=154)</td></tr><tr><td class='left'>题材热度</td><td class='left'>头部题材</td><td class='right'>125</td><td class='right'>30</td><td class='right'>0.367</td><td class='right'>0.633</td><td class='right'>0.432</td><td class='right'>0.511 / 0.273 (n=574)</td></tr><tr><td class='left'>题材热度</td><td class='left'>长尾题材</td><td class='right'>84</td><td class='right'>30</td><td class='right'>0.400</td><td class='right'>0.600</td><td class='right'>0.389</td><td class='right'>0.598 / 0.327 (n=262)</td></tr><tr><td class='left'>账号历史</td><td class='left'>无历史(新账号)</td><td class='right'>197</td><td class='right'>55</td><td class='right'>0.364</td><td class='right'>0.636</td><td class='right'>0.408</td><td class='right'>0.546 / 0.291 (n=712)</td></tr><tr><td class='left'>账号历史</td><td class='left'>有此前作品</td><td class='right'>12</td><td class='right'>5</td><td class='right'>0.600</td><td class='right'>0.400</td><td class='right'>0.571</td><td class='right'>0.512 / 0.277 (n=124)</td></tr></tbody></table>
+    <div class="figure"><img src="../figures/fig_audit.png" style="width:94%"><div class="cap">图 4　测试集各子群体漏报率与误报率（红=漏报，蓝=误报；条数少的子组仅作参考）</div></div>
+    <div class="callout">
+      <b class="h">三条系统性问题（测试集与 OOF 同向）</b>
+      ① <b>内容形式</b>：视频被过度判高（测试 FPR 0.606，OOF 0.442），图文高潜被大量漏掉（测试漏报率 0.788，OOF 0.733）。模型把“视频”当成了高互动捷径。<br>
+      ② <b>标题长度</b>：短标题（≤12 字）真实高 16 条<b>全部漏报</b>（测试 100%，OOF 0.859）；长标题（&gt;20 字）漏报率只有 0.125，但误报率高达 0.677。线性模型把「字数多」当成加分项。<br>
+      ③ 题材热度、账号历史的组间差异小；账号历史有此前作品的测试子组只有 12 条，不足以单独下结论。
+    </div>
+    <p class="small">对岗位的含义：如果编辑只看模型分，<b>短标题/图文的好题会被杀死，视频里的普通题会被高估</b>；模型分数必须配合“短标题/图文不因低分被直接淘汰”的人工规则。</p>
+    
+
+    <h2>6　典型错例：20 条误报 / 漏报归类</h2>
+    <p>从测试集全部判错样本中，取置信度最高的 10 条误报（判高、实际非高）与 10 条漏报（实际高、判非高），逐条人工阅读标题与上下文后归入 6 类错因（原始表：outputs/error_cases_labeled.csv）。</p>
+    <table class='tbl'><thead><tr><th class='center'>错因类别</th><th class='left'>说明</th><th class='center'>条数</th></tr></thead><tbody><tr><td class='center'>D</td><td class='left'>专业平实或工具堆叠，缺少可感知收益/情绪钩子</td><td class='center'>6</td></tr><tr><td class='center'>C</td><td class='left'>文本信号太少（短标题/抽象词/故事化，靠画面或事件）</td><td class='center'>4</td></tr><tr><td class='center'>E</td><td class='left'>时效新词超出词表（新模型/新工具名训练期没见过）</td><td class='center'>3</td></tr><tr><td class='center'>A</td><td class='left'>模板词失灵（标题像爆款，但同题材里并不突出）</td><td class='center'>3</td></tr><tr><td class='center'>F</td><td class='left'>图文形式被系统性低估（见分组审计）</td><td class='center'>3</td></tr><tr><td class='center'>B</td><td class='left'>检索关键词错配（内容跑题，被关键词带进样本）</td><td class='center'>1</td></tr></tbody></table>
+    <table class='tbl errs'><thead><tr><th class='center'>编号</th><th class='center'>类型</th><th class='left'>标题（节选）</th><th class='left'>题材</th><th class='center'>形式</th><th class='center'>真实→预测</th><th class='right'>p_高</th><th class='center'>类别</th><th class='left'>错因说明</th></tr></thead><tbody><tr><td class='center'>E01</td><td class='center'>误报</td><td class='left'>如何制作一个属于自己的Hermes Agent</td><td class='left'>AI智能体</td><td class='center'>视频</td><td class='center'>中→高</td><td class='right'>0.70</td><td class='center'>E</td><td class='left'>Hermes Agent 是训练期没出现的新工具名，模型只能靠「如何制作…自己的」教程句式给分，实际只是中档</td></tr><tr><td class='center'>E02</td><td class='center'>误报</td><td class='left'>小白也能上手｜DeepSeek Harness保姆级教程</td><td class='left'>DeepSeek</td><td class='center'>视频</td><td class='center'>中→高</td><td class='right'>0.68</td><td class='center'>A</td><td class='left'>「小白+保姆级教程」模板词堆满被高估；同题材同类教程供给过剩，相对表现只到中档</td></tr><tr><td class='center'>E03</td><td class='center'>误报</td><td class='left'>AI智能体｜理清四层架构后，普通人进阶自动化</td><td class='left'>AI智能体</td><td class='center'>视频</td><td class='center'>低→高</td><td class='right'>0.63</td><td class='center'>D</td><td class='left'>「四层架构/普通人进阶自动化」偏专业抽象，读者感知不到具体收益，点赞仅 5</td></tr><tr><td class='center'>E04</td><td class='center'>误报</td><td class='left'>姐妹们这个无敏模拟器太夯了情绪价值还好</td><td class='left'>AI智能体</td><td class='center'>视频</td><td class='center'>低→高</td><td class='right'>0.62</td><td class='center'>B</td><td class='left'>「无敏模拟器/情绪价值」与 AI 智能体无关，是关键词检索带入的跑题样本</td></tr><tr><td class='center'>E05</td><td class='center'>误报</td><td class='left'>5个提示词拯救你免于AI味PPT的审美霸凌</td><td class='left'>AI做PPT</td><td class='center'>视频</td><td class='center'>中→高</td><td class='right'>0.62</td><td class='center'>A</td><td class='left'>「5个提示词+PPT」是高分模板，但同题材同款标题太多，相对倍率 1.08 仅中档</td></tr><tr><td class='center'>E06</td><td class='center'>误报</td><td class='left'>实测Seed Audio1.5音频模型，来看看效果！</td><td class='left'>即梦</td><td class='center'>视频</td><td class='center'>中→高</td><td class='right'>0.59</td><td class='center'>E</td><td class='left'>Seed Audio1.5 是新发布的音频模型，词表里没有；感叹号与评测句式把概率抬高</td></tr><tr><td class='center'>E07</td><td class='center'>误报</td><td class='left'>用DSH智能体，调用“即梦”大模型</td><td class='left'>即梦</td><td class='center'>视频</td><td class='center'>低→高</td><td class='right'>0.57</td><td class='center'>D</td><td class='left'>「用DSH智能体，调用即梦大模型」只是工具名堆叠，没说清对读者有什么用</td></tr><tr><td class='center'>E08</td><td class='center'>误报</td><td class='left'>做汇报PPT，先让AI搭好逻辑，再开始拆页</td><td class='left'>AI做PPT</td><td class='center'>视频</td><td class='center'>低→高</td><td class='right'>0.56</td><td class='center'>D</td><td class='left'>「先搭逻辑再拆页」是平实经验分享，没有钩子；长标题+PPT 题材把分数托高了</td></tr><tr><td class='center'>E09</td><td class='center'>误报</td><td class='left'>26岁，学了三个月AI漫剧，劝大家别太天真</td><td class='left'>AI学习</td><td class='center'>图文</td><td class='center'>低→高</td><td class='right'>0.55</td><td class='center'>A</td><td class='left'>「26岁/三个月/劝大家别太天真」踩中数字+人群+劝退模板，但内容没接住，倍率 0.29</td></tr><tr><td class='center'>E10</td><td class='center'>误报</td><td class='left'>纯让大模型读心电图准确率不高？AI的灯下黑</td><td class='left'>大模型</td><td class='center'>视频</td><td class='center'>中→高</td><td class='right'>0.54</td><td class='center'>D</td><td class='left'>「大模型读心电图」是窄众专业话题，问号句在训练集中偏负向，被长标题抵消后仍高估</td></tr><tr><td class='center'>E11</td><td class='center'>漏报</td><td class='left'>用AI做PPT，别再只说“帮我做一份”了</td><td class='left'>AI做PPT</td><td class='center'>图文</td><td class='center'>高→低</td><td class='right'>0.44</td><td class='center'>F</td><td class='left'>标题有痛点+行动号召，是合格爆款句式；但图文形式在模型里被系统性压低（图文高类召回仅 21%）</td></tr><tr><td class='center'>E12</td><td class='center'>漏报</td><td class='left'>无聊试了一下，让ai生成我的字迹</td><td class='left'>AI笔记</td><td class='center'>图文</td><td class='center'>高→低</td><td class='right'>0.36</td><td class='center'>D</td><td class='left'>「让ai生成我的字迹」靠话题新鲜度爆（倍率 5.0），标题本身朴素，没有模板词</td></tr><tr><td class='center'>E13</td><td class='center'>漏报</td><td class='left'>我建议所有人都拿300块钱创一次业</td><td class='left'>AI副业</td><td class='center'>视频</td><td class='center'>高→中</td><td class='right'>0.35</td><td class='center'>D</td><td class='left'>「我建议所有人都拿300块钱创一次业」靠反常识口语句式爆（1.5 万赞），模型没学过这种句式</td></tr><tr><td class='center'>E14</td><td class='center'>漏报</td><td class='left'>GPT-6.3 Astra刚发，额度3倍</td><td class='left'>ChatGPT</td><td class='center'>图文</td><td class='center'>高→低</td><td class='right'>0.33</td><td class='center'>E</td><td class='left'>「GPT-6.3 Astra」「额度3倍」是新模型时效资讯，词表未覆盖，且图文被低估</td></tr><tr><td class='center'>E15</td><td class='center'>漏报</td><td class='left'>调教Ai制作PPT的17条神级指令</td><td class='left'>AI做PPT</td><td class='center'>图文</td><td class='center'>高→低</td><td class='right'>0.33</td><td class='center'>F</td><td class='left'>「17条神级指令」含数字+指令，本应是高分信号，但图文形式+措辞不在高互动词表里，被判低</td></tr><tr><td class='center'>E16</td><td class='center'>漏报</td><td class='left'>28届AI产品简历</td><td class='left'>AI简历</td><td class='center'>图文</td><td class='center'>高→低</td><td class='right'>0.33</td><td class='center'>C</td><td class='left'>「28届AI产品简历」只有 8 个字，短标题信息太少被压到低档；实际倍率 3.21</td></tr><tr><td class='center'>E17</td><td class='center'>漏报</td><td class='left'>收藏级Ins女主壁纸</td><td class='left'>Midjourney</td><td class='center'>图文</td><td class='center'>高→低</td><td class='right'>0.32</td><td class='center'>C</td><td class='left'>「收藏级Ins女主壁纸」短、垂类、图文，模型看不到「壁纸/女主」在垂类里的号召力</td></tr><tr><td class='center'>E18</td><td class='center'>漏报</td><td class='left'>"她穿的是我的码"</td><td class='left'>即梦</td><td class='center'>视频</td><td class='center'>高→中</td><td class='right'>0.31</td><td class='center'>C</td><td class='left'>「她穿的是我的码」是故事悬念式短标题，靠画面与剧情爆（3635 赞），文本几乎没有可学信号</td></tr><tr><td class='center'>E19</td><td class='center'>漏报</td><td class='left'>床世界</td><td class='left'>即梦</td><td class='center'>视频</td><td class='center'>高→中</td><td class='right'>0.31</td><td class='center'>C</td><td class='left'>「床世界」两个字的抽象标题（5 万赞），爆点全在画面/创意，标题模型无能为力</td></tr><tr><td class='center'>E20</td><td class='center'>漏报</td><td class='left'>大模型负责人怎么练成的</td><td class='left'>大模型</td><td class='center'>图文</td><td class='center'>高→中</td><td class='right'>0.30</td><td class='center'>F</td><td class='left'>「大模型负责人怎么练成的」是人物成长+问句，问号负向+图文低估，被判中档</td></tr></tbody></table>
+    <p class="small">说明：标题为公开内容，按课程分析需要节选展示；作者名与原始 ID 不出现在表中。</p>
+    <div class="callout">
+      <b class="h">错例告诉我们的三件事</b>
+      ① 最多的一类是「标题朴素/专业平实/工具堆叠」（D 类 6 条）与「文本信号太少」（C 类 4 条）：真正决定爆不爆的是<b>封面、画面、选题本身和情绪</b>，这些都不在标题里；<br>
+      ② 图文与短标题被系统性低估（F 类 3 条 + C 类 4 条），与第 5 节分组审计一致；<br>
+      ③ 新模型/新工具（Hermes Agent、Seed Audio1.5、GPT-6.3）词表没见过，只能靠句式和长度猜（E 类 3 条）——词表会过期。
+    </div>
+    
+
+        <h2>7　20 条盲测：纯人工 vs 模型辅助</h2>
+        <div class="callout amber"><b class="h">本节待盲测完成后自动回填</b>
+        盲测工具（src/blind_test.py，20 条分层样本）已就绪：完成两阶段盲判后运行 <code>python src/analyze_blind.py &amp;&amp; python src/make_report.py</code>，本节的对照表、改判案例与原始时间戳凭证会自动写入。</div>
+        
+
+    <h2>8　边界反思：没采到的混杂因素与人工把关底线</h2>
+    <h3>8.1 没建模 / 没采到的混杂因素</h3>
+    <ul>
+      <li><b>封面与画面</b>：决定点击与停留的第一因素，本次完全没采（没有封面图、没有 OCR、没有审美特征）；错例里 C 类 4 条全靠画面/剧情爆。</li>
+      <li><b>正文、脚本与话题标签</b>：只补抓了 120 篇详情，未入模。</li>
+      <li><b>账号体量与粉丝</b>：没有粉丝数、历史平均流量；作者历史仅 13% 覆盖，且分组切分下测试集多为冷启动账号。</li>
+      <li><b>发布时间只到小时级</b>：note_id 解码有约 14% 的日期不一致/时区误差；节假日、平台活动、算法改版没建模。</li>
+      <li><b>平台推流与投流</b>：是否买流量、是否被限流、是否参与话题活动全部不可见。</li>
+      <li><b>观察窗与累积</b>：互动量是 2026-12-28 的单时点快照，14–120 天窗口仍保留“越老越多”的差异；不是最终值。</li>
+      <li><b>样本偏差</b>：36 个关键词的搜索结果 + 登录态个性化排序，是便利样本；不能推到全站、其他垂类（美妆/穿搭等）。</li>
+      <li><b>标签偏差</b>：三档是“相对同题材中位数”的档位，不是绝对爆款概率；不同题材中位数差异（comp 中位从 0.10 到 0.78）已被归一化掉。</li>
+    </ul>
+    <h3>8.2 必须留给编辑人工拍板的底线</h3>
+    <ol>
+      <li><b>高潜候选的制作拍板</b>：模型判“高”只能进候选池，发布前必须人工看封面、选题角度、账号调性；高类 Precision 仅 0.271，约 73% 的“高”是误报。</li>
+      <li><b>低分不能直接否决</b>：图文、短标题、故事/情绪类标题的系统性漏报（第 5 节）意味着模型判低 ≠ 没戏；这些类型必须由编辑保留否决权。</li>
+      <li><b>品牌合规与事实核查</b>：功效宣称、AI 生成标识、抄袭/洗稿风险、热点事件的政治/法律边界，模型完全看不懂，一律人工审。</li>
+      <li><b>跨平台/跨垂类不套用</b>：抖音、B 站、公众号或其他品类的标题逻辑不同，需重新采样重训。</li>
+      <li><b>涉及预算的决策</b>（投流、KOL 报价、选题会拍板）不得只依据模型分。</li>
+    </ol>
+    <div class="callout blue">
+      <b class="h">一句话定位</b>这个模型是一个「文本+语境」的弱信号排序器：能比多数类基线更好地区分同题材里的相对表现（测试 Macro-F1 0.356 vs 0.198），但它看不到封面、画面与账号体量，误差方向还不均匀——<b>把它当筛选加速器，而不是决策者</b>。
+    </div>
+    
+
+    <h2>9　复现、协作留痕与答辩后修订</h2>
+    <h3>9.1 一键复现</h3>
+    <pre>git clone https://github.com/nanasun10086/（待创建）
+pip install -r requirements.txt
+python src/evaluate.py          # 一键复算：标签 → 切分 → 三档阶梯 → 混淆矩阵 → 阈值表 → 分组审计 → 错例候选 → 盲测抽样
+python src/annotate_errors.py   # 生成 20 条错例的人工归类表
+python src/make_charts.py       # 图表
+python src/make_report.py       # 本报告 HTML → PDF</pre>
+    <p class="small">环境：Python 3.13，scikit-learn 1.10、pandas 3.0、jieba、matplotlib（版本见 requirements.txt）。核心指标由 evaluate.py 从 data/analysis_table.csv（脱敏表）确定性复算，随机种子固定为 42 / 2026。</p>
+    <h3>9.2 成员分工与 GitHub 留痕</h3>
+    <table class='tbl'><thead><tr><th class='left'>成员</th><th class='center'>学号</th><th class='left'>分工</th></tr></thead><tbody><tr><td class='left'>孙娜</td><td class='center'>P251012361</td><td class='left'>组长；数据与标签（采集清洗、发布时间解析、观察窗、相对打标）、DATA_CARD、复现总控</td></tr><tr><td class='left'>热依沙</td><td class='center'>P251012357</td><td class='left'>建模与评测（防泄漏切分、三档阶梯对照、混淆矩阵、阈值取舍）</td></tr><tr><td class='left'>张许婷</td><td class='center'>P251012374</td><td class='left'>审计与盲测（分组误差审计、20 条错例归类、盲测凭证、报告排版）</td></tr></tbody></table>
+    <table class='tbl'><thead><tr><th class='left'>成员</th><th class='left'>角色</th><th class='left'>Issue / PR 链接</th></tr></thead><tbody><tr><td class='left'>—</td><td class='left'>—</td><td class='left'>GitHub 仓库链接与 Issue/PR 见提交说明 / repo_meta.json</td></tr></tbody></table>
+    <p class="small">仓库：<a href="https://github.com/nanasun10086/（待创建）">https://github.com/nanasun10086/（待创建）</a>。数据与结果按“脱敏分析表 + 结果表”入库，原始抓取表（含作者名/原始 note_id）与任何 Cookie/密钥均不入库。答辩后修订 PR：（12-31 汇报后补填）</p>
+    
+
+    <h2>附录　指标口径速查</h2>
+    <ul>
+      <li><b>Precision（某档）</b> = 预测为该档且确实该档 / 预测为该档；<b>Recall（某档）</b> = 预测为该档且确实该档 / 真实为该档。</li>
+      <li><b>F1</b> = 2PR/(P+R)；<b>Macro-F1</b> = 三档 F1 的算术平均（每档等权，避免多数类掩盖弱类）。</li>
+      <li><b>高类误报率 FPR</b> = 非高被判高 / 真实非高；<b>高类漏报率</b> = 真高未判高 / 真实高。</li>
+      <li><b>分层抽样</b>：盲测 20 条按真实档位分层（高 7 / 中 7 / 低 6），随机种子 2026；错例 20 条取误报、漏报各 10 条（按 p_高 置信度降序）。</li>
+      <li><b>所有数字</b> 均可在 outputs/ 下对应 CSV/JSON 核对：metrics.json、cv_summary.csv、test_metrics.csv、test_confusion_final.csv、test_classification_report.csv、threshold_table.csv、subgroup_audit.csv、error_cases_labeled.csv、blind_results.json、blind_comparison.csv。</li>
+    </ul>
+    <div class="foot">第十二组 · 小红书爆款标题预测分类器 · 评测与审计报告 · 生成时间 2026-12-30 19:22 · 本报告所有指标均由脚本从 outputs/ 读取并渲染，未手工改数。</div>
+    
+</body></html>

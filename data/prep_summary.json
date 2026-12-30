@@ -1,0 +1,30 @@
+{
+  "raw_rows": 2855,
+  "window_days": [
+    14,
+    120
+  ],
+  "collect_ts": "2026-12-28 00:30:00",
+  "eligible_rows": 1045,
+  "eligible_ratio": 0.366,
+  "eligible_date_range": [
+    "2026-08-30 17:44:52",
+    "2026-12-13 23:34:41"
+  ],
+  "eligible_authors": 932,
+  "eligible_kw": 36,
+  "eligible_video_ratio": 0.454,
+  "authors_total": 2574,
+  "authors_multi_ge2": 167,
+  "multi_author_share": 0.065,
+  "eligible_with_prior_author": 136,
+  "date_check_vs_detail": {
+    "detail_rows": 120,
+    "checkable_abs_nonedit": 56,
+    "same_month_day": 48,
+    "ratio": 0.857,
+    "note": "其余为相对时间（昨天/N天前）、编辑于或空值，不参与核对；不一致多为跨零点/时区或平台显示口径"
+  },
+  "removed_young_lt_min": 1188,
+  "removed_old_gt_max": 622
+}

@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# 原始抓取数据与本地凭证（含作者名 / 原始 note_id / Cookie，绝不入库）
+data/raw/
+*.cookies
+cookies*.json
+storage_state*.json
+*.har
+
+# 报告生成的临时文件
+_report_build.html
+_report_build*.pdf
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# 本地工具与缓存
+*.log
+!blind/blind_log.jsonl
